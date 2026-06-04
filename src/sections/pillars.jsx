@@ -49,7 +49,7 @@ function PillarCard({ n, title, body, index }) {
     <motion.div
       variants={fadeInUp}
       whileHover="hover"
-      className="group relative isolate bg-canvas p-8 md:p-10 lg:p-12 min-h-[20rem] transition-colors duration-500 hover:bg-moss"
+      className="group relative isolate bg-canvas p-7 md:p-7 lg:p-10 xl:p-12 min-h-[20rem] transition-colors duration-500 hover:bg-moss"
     >
       {/* Number */}
       <div className="flex items-baseline justify-between text-ink/70 group-hover:text-canvas/70 transition-colors duration-500">
@@ -63,7 +63,7 @@ function PillarCard({ n, title, body, index }) {
         />
       </div>
 
-      <h3 className="mt-12 font-display text-3xl md:text-[2rem] leading-[1.05] tracking-[-0.01em] text-ink group-hover:text-canvas transition-colors duration-500">
+      <h3 className="mt-12 font-display text-2xl md:text-2xl lg:text-3xl xl:text-[2rem] leading-[1.05] tracking-[-0.01em] text-ink group-hover:text-canvas transition-colors duration-500">
         {title}
       </h3>
 

@@ -33,9 +33,12 @@ export default function VolunteerFormSection({ data }) {
               <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-ink/55">
                 Need a hand?
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-ink/70">
+              <p className="mt-3 text-sm leading-relaxed text-ink/70 break-words">
                 Email{" "}
-                <a href="mailto:team@steavefororegon.com" className="text-ember underline-offset-4 hover:underline">
+                <a
+                  href="mailto:team@steavefororegon.com"
+                  className="text-ember underline-offset-4 hover:underline break-all"
+                >
                   team@steavefororegon.com
                 </a>{" "}
                 or call (503) 555-0142 and ask for the volunteer desk.
