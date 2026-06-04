@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #F2EADA;
+  --canvas-soft: #E9DEC7;
+  --canvas-deep: #D9CBAE;
+  --ink: #11140F;
+  --ink-soft: #1B1F18;
+  --moss: #1F3A2E;
+  --moss-light: #2D5142;
+  --ember: #B6651D;
+  --ember-bright: #D9874A;
+  --sage: #7E9B7E;
+  --stone: #6E6857;
+  --line: rgba(17, 20, 15, 0.14);
+  --line-strong: rgba(17, 20, 15, 0.32);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-canvas-soft: var(--canvas-soft);
+  --color-canvas-deep: var(--canvas-deep);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-moss: var(--moss);
+  --color-moss-light: var(--moss-light);
+  --color-ember: var(--ember);
+  --color-ember-bright: var(--ember-bright);
+  --color-sage: var(--sage);
+  --color-stone: var(--stone);
+  --color-line: var(--line);
+
+  --font-display: var(--font-fraunces), "Times New Roman", serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html,
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--ember);
+  color: var(--canvas);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--moss);
+  border: 2px solid var(--canvas);
+  border-radius: 999px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-feature-settings: "ss01", "ss02";
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Grain texture overlay — extremely subtle */
+.grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: radial-gradient(rgba(17, 20, 15, 0.06) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+
+/* Hide content until reveal triggers run (prevents flash) */
+.reveal-init {
+  opacity: 0;
+}
+
+/* Marquee */
+@keyframes marquee-slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee-slide 40s linear infinite;
+}
+
+/* Subtle pulse for live indicator */
+@keyframes ember-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.ember-pulse {
+  animation: ember-pulse 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git clone *)",
+      "Bash(mkdir -p .claude/skills)",
+      "Bash(cp -r /tmp/playwright-skill-temp/skills/playwright-skill .claude/skills/)",
+      "Bash(npm run *)",
+      "Bash(npx --yes create-next-app@latest . --js --tailwind --app --src-dir --eslint --turbopack --import-alias \"@/*\" --use-npm --skip-install)",
+      "Bash(npx --yes create-next-app@latest steavefororegon-app --js --tailwind --app --src-dir --eslint --turbopack --import-alias \"@/*\" --use-npm --skip-install)",
+      "Bash(rm -rf steavefororegon-app/.git)",
+      "Bash(mv steavefororegon-app/* steavefororegon-app/.gitignore .)",
+      "Bash(npm install *)",
+      "WebFetch(domain:www.drkahlforcongress.com)",
+      "Bash(node run.js C:/Users/General/AppData/Local/Temp/playwright-test-steave.js)",
+      "Bash(curl -s http://localhost:3001 -o /dev/null -w \"%{http_code}\")",
+      "Bash(node run.js C:/Users/General/AppData/Local/Temp/playwright-debug.js)",
+      "Bash(node -e \"require\\('./lib/helpers'\\).detectDevServers\\(\\).then\\(servers => console.log\\(JSON.stringify\\(servers\\)\\)\\)\")",
+      "Bash(curl -s http://localhost:3000 -o /tmp/p3000.html -w \"%{http_code}\\\\n\")",
+      "Bash(curl -s http://localhost:3001 -o /tmp/p3001.html -w \"%{http_code}\\\\n\")",
+      "Bash(curl -s http://localhost:3000)",
+      "Bash(curl -s http://localhost:3001)",
+      "Bash(node run.js \"C:/Users/General/AppData/Local/Temp/playwright-modal-test.js\")",
+      "Bash(node run.js \"C:/Users/General/AppData/Local/Temp/playwright-modal-event-only.js\")",
+      "Bash(node run.js \"C:/Users/General/AppData/Local/Temp/playwright-anim-check.js\")",
+      "Bash(node run.js \"C:/Users/General/AppData/Local/Temp/playwright-anim-final.js\")",
+      "Bash(node -e \"require\\('./lib/helpers'\\).detectDevServers\\(\\).then\\(s => console.log\\(JSON.stringify\\(s\\)\\)\\)\")",
+      "Bash(node run.js \"C:/Users/General/AppData/Local/Temp/playwright-crawl-ref.js\")",
+      "Bash(node run.js \"C:/Users/General/AppData/Local/Temp/playwright-verify-routes.js\")",
+      "Bash(node run.js \"C:/Users/General/AppData/Local/Temp/playwright-cards-verify.js\")",
+      "Bash(grep -v \":0$\")",
+      "Bash(node *)",
+      "Bash(curl -s -o /dev/null -w \"/ %{http_code}\\\\n\" http://localhost:3001)",
+      "Bash(curl -s -o /dev/null -w \"/about %{http_code}\\\\n\" http://localhost:3001/about)",
+      "Bash(curl -s -o /dev/null -w \"/events %{http_code}\\\\n\" http://localhost:3001/events)",
+      "Bash(curl -s -o /dev/null -w \"/events/coffee-with-steave-bend %{http_code}\\\\n\" http://localhost:3001/events/coffee-with-steave-bend)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3001/events)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3001/events/coffee-with-steave-bend)"
+    ]
+  }
+}
