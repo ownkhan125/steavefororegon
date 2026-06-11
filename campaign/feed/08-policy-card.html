@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Feed 08 — Policy Card Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#F2EADA; --canvas-soft:#E9DEC7;
+    --ink:#11140F; --moss:#1F3A2E; --moss-light:#2D5142;
+    --ember:#B6651D; --ember-bright:#D9874A; --sage:#7E9B7E;
+    --line:rgba(17,20,15,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#1a1a1a;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px;font-family:'Inter',sans-serif}
+  .canvas{width:1080px;height:1080px;position:relative;overflow:hidden;background:var(--canvas);box-shadow:0 50px 120px rgba(0,0,0,.45)}
+
+  .bg-glow{position:absolute;bottom:-260px;left:50%;transform:translateX(-50%);width:880px;height:600px;background:radial-gradient(ellipse,rgba(217,135,74,.35) 0%,rgba(217,135,74,0) 70%);filter:blur(70px);z-index:1}
+  .moss-glow{position:absolute;top:-180px;right:-180px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(31,58,46,.4) 0%,rgba(31,58,46,0) 70%);filter:blur(70px);z-index:1}
+  .grain{position:absolute;inset:0;background-image:radial-gradient(rgba(17,20,15,.06) 1px,transparent 1px);background-size:3px 3px;mix-blend-mode:multiply;opacity:.5;pointer-events:none;z-index:25}
+
+  /* Header */
+  .header{position:absolute;top:60px;left:60px;right:60px;display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.4em;text-transform:uppercase;color:rgba(17,20,15,.55);z-index:10}
+  .header .dot{width:7px;height:7px;background:var(--ember);border-radius:50%;display:inline-block;margin-right:14px;box-shadow:0 0 14px rgba(217,135,74,.7)}
+
+  /* Title */
+  .title-block{position:absolute;left:60px;right:60px;top:130px;z-index:10;text-align:center}
+  .title-block .eyebrow{display:inline-flex;gap:14px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:rgba(17,20,15,.55);margin-bottom:18px}
+  .title-block .eyebrow .bar{width:36px;height:1px;background:var(--ember)}
+  .title-block h1{font-family:'Fraunces',serif;font-weight:300;font-size:78px;letter-spacing:-.025em;line-height:.96;color:var(--ink)}
+  .title-block h1 em{font-style:italic;color:var(--ember);font-weight:400}
+
+  /* Card stack — 3 cards in 3D fan */
+  .stack-stage{
+    position:absolute;left:50%;top:420px;transform:translateX(-50%);
+    width:760px;height:480px;
+    perspective:1900px;perspective-origin:50% 40%;
+  }
+  .pcard{
+    position:absolute;left:50%;top:0;
+    width:520px;height:420px;border-radius:8px;
+    background:linear-gradient(180deg,#fbf3e0 0%,#F2EADA 50%,#E9DEC7 100%);
+    box-shadow:
+      0 30px 60px -10px rgba(17,20,15,.35),
+      0 80px 130px -30px rgba(31,58,46,.4),
+      inset 0 0 0 1px rgba(17,20,15,.1),
+      inset 0 -2px 0 rgba(217,135,74,.15);
+    transform-origin:50% 100%;
+    overflow:hidden;
+  }
+  .pcard .inner{padding:38px 42px;height:100%;display:flex;flex-direction:column;justify-content:space-between;position:relative;z-index:2}
+  .pcard .top{display:flex;justify-content:space-between;align-items:center}
+  .pcard .num{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--ember)}
+  .pcard h3{font-family:'Fraunces',serif;font-weight:400;font-style:italic;font-size:46px;line-height:1;letter-spacing:-.02em;color:var(--ink);margin-top:14px}
+  .pcard p{margin-top:14px;font-size:14px;line-height:1.55;color:rgba(17,20,15,.65);max-width:380px}
+  .pcard .seal{
+    position:absolute;right:36px;bottom:32px;width:64px;height:64px;border-radius:50%;
+    background:radial-gradient(circle,#D9874A 0%,#B6651D 100%);
+    color:var(--canvas);font-family:'Fraunces',serif;font-size:18px;font-style:italic;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 8px 18px rgba(217,135,74,.5);
+  }
+  .pcard .seal::before{content:"";position:absolute;inset:4px;border-radius:50%;border:1px dashed rgba(242,234,218,.5)}
+
+  /* Fan layout */
+  .pc1{transform:translateX(-50%) translateY(40px) rotate(-7deg) translateZ(-50px)}
+  .pc2{transform:translateX(-50%) translateY(20px) rotate(0deg);z-index:3;box-shadow:
+      0 40px 70px -10px rgba(17,20,15,.4),
+      0 100px 160px -30px rgba(31,58,46,.5),
+      inset 0 0 0 1px rgba(17,20,15,.15);}
+  .pc3{transform:translateX(-50%) translateY(40px) rotate(7deg) translateZ(-50px)}
+
+  /* Corner ticks */
+  .corner{position:absolute;width:32px;height:32px;border:1px solid rgba(17,20,15,.32);z-index:8}
+  .c-tl{top:34px;left:34px;border-right:0;border-bottom:0}
+  .c-tr{top:34px;right:34px;border-left:0;border-bottom:0}
+  .c-bl{bottom:34px;left:34px;border-right:0;border-top:0}
+  .c-br{bottom:34px;right:34px;border-left:0;border-top:0}
+
+  /* Footer */
+  .footer{position:absolute;left:60px;right:60px;bottom:60px;display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:rgba(17,20,15,.55);z-index:10;border-top:1px solid var(--line);padding-top:20px}
+  .footer .ember{color:var(--ember)}
+
+  /* Subtle leaf decoration */
+  .leaf{position:absolute;width:140px;height:140px;z-index:6}
+  .leaf-1{top:230px;left:40px;transform:rotate(-20deg)}
+  .leaf-2{top:270px;right:60px;transform:rotate(35deg) scaleX(-1)}
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="moss-glow"></div>
+    <div class="bg-glow"></div>
+
+    <div class="corner c-tl"></div><div class="corner c-tr"></div>
+    <div class="corner c-bl"></div><div class="corner c-br"></div>
+
+    <svg class="leaf leaf-1" viewBox="0 0 140 140">
+      <path d="M20 100 Q40 30 110 25 Q105 80 30 110 Z" fill="#7E9B7E" opacity=".25"/>
+      <path d="M30 100 Q55 50 110 35" stroke="#1F3A2E" stroke-width=".8" fill="none" opacity=".4"/>
+    </svg>
+    <svg class="leaf leaf-2" viewBox="0 0 140 140">
+      <path d="M20 100 Q40 30 110 25 Q105 80 30 110 Z" fill="#B6651D" opacity=".22"/>
+      <path d="M30 100 Q55 50 110 35" stroke="#11140F" stroke-width=".8" fill="none" opacity=".35"/>
+    </svg>
+
+    <div class="header">
+      <div><span class="dot"></span>Lorem · Policy</div>
+      <div>VOL. VIII · OR</div>
+    </div>
+
+    <div class="title-block">
+      <div class="eyebrow"><span class="bar"></span><span>Three commitments</span><span class="bar"></span></div>
+      <h1>Lorem ipsum <em>dolor</em><br/>sit amet adipiscing.</h1>
+    </div>
+
+    <div class="stack-stage">
+      <div class="pcard pc1">
+        <div class="inner">
+          <div>
+            <div class="top"><span class="num">/ 01</span><span class="num">★</span></div>
+            <h3>Lorem ipsum<br/>dolor sit.</h3>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</p>
+          </div>
+          <div class="seal">i</div>
+        </div>
+      </div>
+      <div class="pcard pc3">
+        <div class="inner">
+          <div>
+            <div class="top"><span class="num">/ 03</span><span class="num">★</span></div>
+            <h3>Tempor incididunt<br/>ut labore.</h3>
+            <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi.</p>
+          </div>
+          <div class="seal">iii</div>
+        </div>
+      </div>
+      <div class="pcard pc2">
+        <div class="inner">
+          <div>
+            <div class="top"><span class="num">/ 02</span><span class="num">★</span></div>
+            <h3>Consectetur<br/>adipiscing elit.</h3>
+            <p>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ipsum.</p>
+          </div>
+          <div class="seal">ii</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div>Steave / Oregon · MMXXVI</div>
+      <div class="ember">▲ 08 / 10</div>
+    </div>
+
+    <div class="grain"></div>
+  </div>
+</body>
+</html>

@@ -35,7 +35,9 @@
       "Bash(curl -s -o /dev/null -w \"/events/coffee-with-steave-bend %{http_code}\\\\n\" http://localhost:3001/events/coffee-with-steave-bend)",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3001/events)",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3001/events/coffee-with-steave-bend)",
-      "Bash(OUT_DIR=C:/Users/General/AppData/Local/Temp/audit2 node run.js \"C:/Users/General/AppData/Local/Temp/playwright-responsive-audit.js\")"
+      "Bash(OUT_DIR=C:/Users/General/AppData/Local/Temp/audit2 node run.js \"C:/Users/General/AppData/Local/Temp/playwright-responsive-audit.js\")",
+      "Bash(mkdir -p \"C:/Users/General/Documents/GitHub/Steavefororegon/campaign/feed\")",
+      "Bash(mkdir -p \"C:/Users/General/Documents/GitHub/Steavefororegon/campaign/stories\")"
     ]
   }
 }

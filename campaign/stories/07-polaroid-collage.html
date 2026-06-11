@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Story 07 — Polaroid Collage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Caveat:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#F2EADA; --canvas-soft:#E9DEC7; --canvas-deep:#D9CBAE;
+    --ink:#11140F; --moss:#1F3A2E; --moss-light:#2D5142;
+    --ember:#B6651D; --ember-bright:#D9874A; --sage:#7E9B7E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#1a1a1a;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px;font-family:'Inter',sans-serif}
+  .canvas{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--canvas-deep);box-shadow:0 60px 140px rgba(0,0,0,.5)}
+
+  .grain{position:absolute;inset:0;background-image:radial-gradient(rgba(17,20,15,.08) 1px,transparent 1px);background-size:3px 3px;mix-blend-mode:multiply;opacity:.6;pointer-events:none;z-index:30}
+  .ember-orb{position:absolute;top:-200px;right:-180px;width:780px;height:780px;border-radius:50%;background:radial-gradient(circle,rgba(217,135,74,.4) 0%,rgba(217,135,74,0) 70%);filter:blur(70px)}
+
+  /* Header */
+  .header{position:absolute;top:80px;left:80px;right:80px;display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.4em;text-transform:uppercase;color:rgba(17,20,15,.55);z-index:10}
+  .header .dot{width:9px;height:9px;background:var(--ember);border-radius:50%;display:inline-block;margin-right:18px;box-shadow:0 0 16px rgba(217,135,74,.7)}
+
+  /* Title */
+  .title{position:absolute;left:80px;right:80px;top:170px;z-index:9}
+  .title .eyebrow{display:inline-flex;gap:16px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:rgba(17,20,15,.55);margin-bottom:24px}
+  .title .eyebrow .bar{width:36px;height:1px;background:var(--ember)}
+  .title h1{font-family:'Fraunces',serif;font-weight:300;font-size:96px;line-height:.94;letter-spacing:-.025em;color:var(--ink)}
+  .title h1 em{font-style:italic;color:var(--ember);font-weight:400}
+
+  /* Tape strip */
+  .tape{position:absolute;width:160px;height:32px;background:linear-gradient(180deg,rgba(217,135,74,.55),rgba(182,101,29,.4));mix-blend-mode:multiply;border-left:1px dashed rgba(17,20,15,.18);border-right:1px dashed rgba(17,20,15,.18);box-shadow:inset 0 0 8px rgba(17,20,15,.15);z-index:11}
+
+  /* Polaroid base */
+  .polaroid{
+    position:absolute;background:var(--canvas);padding:18px 18px 50px;
+    box-shadow:
+      0 30px 60px -10px rgba(17,20,15,.45),
+      0 80px 120px -30px rgba(31,58,46,.4),
+      inset 0 0 0 1px rgba(17,20,15,.08);
+    z-index:8;
+  }
+  .polaroid .img{width:100%;background:var(--moss);overflow:hidden;position:relative}
+  .polaroid .img img{width:100%;height:100%;object-fit:cover;display:block}
+  .polaroid .img::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(217,135,74,.18),rgba(31,58,46,.4));mix-blend-mode:multiply}
+  .polaroid .caption{margin-top:14px;display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(17,20,15,.55)}
+  .polaroid .caption .ember{color:var(--ember)}
+  .polaroid .handwritten{margin-top:6px;font-family:'Caveat',cursive;font-size:30px;color:var(--ink);line-height:1}
+
+  .p1{
+    left:80px;top:480px;width:420px;
+    transform:rotate(-7deg);
+  }
+  .p1 .img{height:380px}
+  .p1 .img{background:linear-gradient(180deg,#7E9B7E,#1F3A2E)}
+
+  .p2{
+    right:80px;top:560px;width:420px;
+    transform:rotate(6deg);
+  }
+  .p2 .img{height:380px}
+
+  .p3{
+    left:160px;top:1020px;width:420px;
+    transform:rotate(4deg);
+    z-index:9;
+  }
+  .p3 .img{height:380px;background:linear-gradient(180deg,#D9874A,#B6651D)}
+
+  .p4{
+    right:80px;top:1150px;width:360px;
+    transform:rotate(-5deg);
+    z-index:7;
+  }
+  .p4 .img{height:340px}
+
+  /* Tape positions */
+  .t1{left:200px;top:466px;transform:rotate(-15deg);width:140px;height:28px;background:linear-gradient(180deg,rgba(126,155,126,.55),rgba(31,58,46,.4))}
+  .t2{right:200px;top:548px;transform:rotate(12deg);width:140px;height:28px}
+  .t3{left:340px;top:1006px;transform:rotate(-10deg);width:120px;height:28px;background:linear-gradient(180deg,rgba(126,155,126,.55),rgba(45,81,66,.4))}
+  .t4{right:200px;top:1138px;transform:rotate(15deg);width:120px;height:28px}
+
+  /* Polaroid landscape svgs */
+  .land-svg{position:absolute;inset:0;width:100%;height:100%}
+
+  /* Bottom strip */
+  .bottom-strip{position:absolute;left:80px;right:80px;bottom:80px;display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:rgba(17,20,15,.55);z-index:10;border-top:1px solid rgba(17,20,15,.18);padding-top:24px}
+  .bottom-strip .ember{color:var(--ember)}
+
+  /* Corner ticks */
+  .corner{position:absolute;width:36px;height:36px;border:1px solid rgba(17,20,15,.3);z-index:8}
+  .c-tl{top:40px;left:40px;border-right:0;border-bottom:0}
+  .c-tr{top:40px;right:40px;border-left:0;border-bottom:0}
+  .c-bl{bottom:40px;left:40px;border-right:0;border-top:0}
+  .c-br{bottom:40px;right:40px;border-left:0;border-top:0}
+
+  /* Captions floating */
+  .cap-note{position:absolute;font-family:'Caveat',cursive;font-size:34px;color:var(--moss);z-index:11;transform:rotate(-4deg)}
+  .cn1{top:880px;left:580px;color:var(--ember)}
+  .cn2{top:1480px;left:140px;transform:rotate(5deg)}
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="ember-orb"></div>
+
+    <div class="corner c-tl"></div><div class="corner c-tr"></div>
+    <div class="corner c-bl"></div><div class="corner c-br"></div>
+
+    <div class="header">
+      <div><span class="dot"></span>Field Notes · Vol. VII</div>
+      <div>45.5°N · 123.0°W</div>
+    </div>
+
+    <div class="title">
+      <div class="eyebrow"><span class="bar"></span><span>From the road</span></div>
+      <h1>Lorem ipsum<br/>dolor <em>sit</em> amet.</h1>
+    </div>
+
+    <!-- Polaroids -->
+    <div class="tape t1"></div>
+    <div class="polaroid p1">
+      <div class="img"><img alt="Hero" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=600&q=80&auto=format&fit=crop"/></div>
+      <div class="caption"><span>★ Lorem</span><span class="ember">/ 01 / 26</span></div>
+      <div class="handwritten">Lorem ipsum.</div>
+    </div>
+
+    <div class="tape t2"></div>
+    <div class="polaroid p2">
+      <div class="img" style="background:linear-gradient(180deg,#E9C28A,#B6651D)">
+        <svg class="land-svg" viewBox="0 0 400 380" preserveAspectRatio="xMidYMid slice">
+          <circle cx="280" cy="100" r="46" fill="#fff5da" opacity=".95"/>
+          <path d="M0 250 L60 220 L140 250 L220 215 L320 240 L400 220 L400 380 L0 380 Z" fill="#7E9B7E" opacity=".85"/>
+          <path d="M0 300 L80 275 L160 295 L240 260 L320 290 L400 275 L400 380 L0 380 Z" fill="#2D5142"/>
+          <path d="M0 340 L100 325 L200 345 L300 320 L400 340 L400 380 L0 380 Z" fill="#11140F"/>
+        </svg>
+      </div>
+      <div class="caption"><span>★ Coast</span><span class="ember">/ 02 / 26</span></div>
+      <div class="handwritten">Dolor sit.</div>
+    </div>
+
+    <div class="cap-note cn1">— rooted.</div>
+
+    <div class="tape t3"></div>
+    <div class="polaroid p3">
+      <div class="img"></div>
+      <div class="caption"><span>★ Valley</span><span class="ember">/ 03 / 26</span></div>
+      <div class="handwritten">Consectetur.</div>
+    </div>
+
+    <div class="tape t4"></div>
+    <div class="polaroid p4">
+      <div class="img" style="background:linear-gradient(180deg,#2D5142,#11251c)">
+        <svg class="land-svg" viewBox="0 0 360 340" preserveAspectRatio="xMidYMid slice">
+          <circle cx="80" cy="80" r="34" fill="#D9874A" opacity=".85"/>
+          <path d="M0 220 L60 200 L140 215 L220 190 L300 210 L360 195 L360 340 L0 340 Z" fill="#1B1F18"/>
+        </svg>
+      </div>
+      <div class="caption"><span>★ Cascades</span><span class="ember">/ 04 / 26</span></div>
+      <div class="handwritten">Ipsum elit.</div>
+    </div>
+
+    <div class="cap-note cn2">— Oregon, MMXXVI</div>
+
+    <div class="bottom-strip">
+      <div>Steave for Oregon</div>
+      <div class="ember">№ 07 / 10</div>
+    </div>
+
+    <div class="grain"></div>
+  </div>
+</body>
+</html>

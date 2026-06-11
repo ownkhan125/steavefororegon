@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Story 02 — Vertical Manifesto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#F2EADA; --canvas-soft:#E9DEC7;
+    --ink:#11140F; --moss:#1F3A2E;
+    --ember:#B6651D; --ember-bright:#D9874A; --sage:#7E9B7E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#1a1a1a;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px;font-family:'Inter',sans-serif}
+  .canvas{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--canvas);box-shadow:0 60px 140px rgba(0,0,0,.5)}
+
+  /* Background atmospheric */
+  .ember-orb{position:absolute;top:-200px;right:-200px;width:780px;height:780px;border-radius:50%;background:radial-gradient(circle,rgba(217,135,74,.5) 0%,rgba(217,135,74,0) 70%);filter:blur(70px)}
+  .moss-orb{position:absolute;bottom:-280px;left:-180px;width:720px;height:720px;border-radius:50%;background:radial-gradient(circle,rgba(31,58,46,.4) 0%,rgba(31,58,46,0) 70%);filter:blur(70px)}
+  .grain{position:absolute;inset:0;background-image:radial-gradient(rgba(17,20,15,.07) 1px,transparent 1px);background-size:3px 3px;mix-blend-mode:multiply;opacity:.55;pointer-events:none;z-index:30}
+
+  /* Corner ticks */
+  .corner{position:absolute;width:38px;height:38px;border:1px solid rgba(17,20,15,.32);z-index:7}
+  .c-tl{top:40px;left:40px;border-right:0;border-bottom:0}
+  .c-tr{top:40px;right:40px;border-left:0;border-bottom:0}
+  .c-bl{bottom:40px;left:40px;border-right:0;border-top:0}
+  .c-br{bottom:40px;right:40px;border-left:0;border-top:0}
+
+  /* Top header */
+  .header{position:absolute;top:80px;left:80px;right:80px;display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.4em;text-transform:uppercase;color:rgba(17,20,15,.55);z-index:6}
+  .header .dot{width:9px;height:9px;background:var(--ember);border-radius:50%;display:inline-block;margin-right:18px;box-shadow:0 0 16px rgba(217,135,74,.6)}
+
+  /* Vertical line splitting */
+  .split-line{position:absolute;left:80px;top:200px;bottom:240px;width:1px;background:linear-gradient(180deg,transparent,rgba(17,20,15,.3) 30%,rgba(17,20,15,.3) 70%,transparent);z-index:4}
+
+  /* Big stacked words */
+  .stack{position:absolute;left:120px;top:280px;right:80px;z-index:6}
+  .stack .row{
+    font-family:'Fraunces',serif;font-weight:300;font-size:200px;line-height:1;letter-spacing:-.04em;
+    color:var(--ink);position:relative;display:block;
+    text-shadow:0 4px 60px rgba(217,135,74,.1)
+  }
+  .stack .row + .row{margin-top:10px}
+  .stack .row em{font-style:italic;color:var(--ember);font-weight:400}
+  .stack .row.green{color:var(--moss)}
+  .stack .row .annot{
+    position:absolute;right:0;top:38px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.4em;color:rgba(17,20,15,.45);text-transform:uppercase
+  }
+
+  /* 3D oversized sun decorative */
+  .sun-3d{
+    position:absolute;top:1100px;right:60px;width:340px;height:340px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#fff5da 0%,#E9C28A 30%,#D9874A 65%,#B6651D 100%);
+    box-shadow:
+      0 60px 100px -20px rgba(217,135,74,.5),
+      inset -40px -30px 60px rgba(124,69,19,.5),
+      inset 20px 15px 30px rgba(255,250,240,.6);
+    z-index:5;
+  }
+  .sun-3d::before{content:"";position:absolute;inset:-30px;border-radius:50%;border:1px dashed rgba(182,101,29,.4);pointer-events:none}
+  .sun-3d::after{content:"";position:absolute;inset:-60px;border-radius:50%;border:1px dashed rgba(182,101,29,.25);pointer-events:none}
+
+  /* Caption below sun */
+  .sun-caption{position:absolute;top:1480px;right:120px;text-align:right;z-index:6;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:rgba(17,20,15,.55)}
+  .sun-caption .accent{color:var(--ember)}
+
+  /* Mid-section testimonial */
+  .quote-box{
+    position:absolute;left:80px;top:1100px;width:480px;z-index:6;
+    border-left:1px solid var(--ember);padding:30px 32px;
+  }
+  .quote-box .small{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.4em;text-transform:uppercase;color:rgba(17,20,15,.5);margin-bottom:14px}
+  .quote-box .quote{font-family:'Fraunces',serif;font-style:italic;font-size:34px;line-height:1.08;letter-spacing:-.015em;color:var(--ink)}
+  .quote-box .quote::before{content:"\201C";display:block;font-size:80px;color:var(--ember);line-height:.4;margin-bottom:10px;font-style:normal;font-weight:400}
+  .quote-box .author{margin-top:22px;font-family:'Fraunces',serif;font-size:20px;color:var(--moss);font-weight:500}
+
+  /* Bottom strip — meta */
+  .bottom{
+    position:absolute;left:80px;right:80px;bottom:90px;display:flex;justify-content:space-between;align-items:flex-end;
+    border-top:1px solid rgba(17,20,15,.18);padding-top:28px;z-index:6
+  }
+  .bottom .left .field + .field{margin-top:14px}
+  .bottom .field .k{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:rgba(17,20,15,.5)}
+  .bottom .field .v{font-family:'Fraunces',serif;font-size:26px;color:var(--ink);line-height:1;margin-top:6px}
+  .bottom .right{text-align:right;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:var(--ember)}
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="ember-orb"></div>
+    <div class="moss-orb"></div>
+
+    <div class="corner c-tl"></div><div class="corner c-tr"></div>
+    <div class="corner c-bl"></div><div class="corner c-br"></div>
+
+    <div class="header">
+      <div><span class="dot"></span>Lorem · Manifesto · Vol. II</span></div>
+      <div>45.5°N · 123.0°W</div>
+    </div>
+
+    <div class="split-line"></div>
+
+    <div class="stack">
+      <div class="row">Lorem<span class="annot">— § 01</span></div>
+      <div class="row green">ipsum<span class="annot">— § 02</span></div>
+      <div class="row"><em>dolor</em><span class="annot">— § 03</span></div>
+      <div class="row">sit.<span class="annot">— § 04</span></div>
+    </div>
+
+    <div class="quote-box">
+      <div class="small">— Lorem ipsum ★</div>
+      <div class="quote">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod.</div>
+      <div class="author">— Lorem Ipsum</div>
+    </div>
+
+    <div class="sun-3d"></div>
+    <div class="sun-caption">— <span class="accent">Sunrise</span><br/>over Oregon</div>
+
+    <div class="bottom">
+      <div class="left">
+        <div class="field"><div class="k">Anno</div><div class="v">MMXXVI</div></div>
+        <div class="field"><div class="k">Locus</div><div class="v">Oregon</div></div>
+      </div>
+      <div class="right">№ 02<br/>— 10 —</div>
+    </div>
+
+    <div class="grain"></div>
+  </div>
+</body>
+</html>
