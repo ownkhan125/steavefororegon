@@ -13,6 +13,7 @@ export const brand = {
 export const nav = [
   { label: "About", href: "/about" },
   { label: "Events", href: "/events" },
+  { label: "Posts", href: "/social-media-posts" },
   { label: "Volunteer", href: "/volunteer" },
   { label: "Contact", href: "/contact" },
 ];

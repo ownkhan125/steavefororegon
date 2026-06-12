@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Story 03 — Event Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#F2EADA; --canvas-soft:#E9DEC7;
+    --ink:#11140F; --moss:#1F3A2E; --moss-light:#2D5142;
+    --ember:#B6651D; --ember-bright:#D9874A; --sage:#7E9B7E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#1a1a1a;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px;font-family:'Inter',sans-serif}
+  .canvas{width:1080px;height:1920px;position:relative;overflow:hidden;background:linear-gradient(180deg,#1F3A2E 0%,#11251c 60%,#0a0c08 100%);color:var(--canvas);box-shadow:0 60px 140px rgba(0,0,0,.55)}
+
+  .grain{position:absolute;inset:0;background-image:radial-gradient(rgba(242,234,218,.06) 1px,transparent 1px);background-size:3px 3px;mix-blend-mode:screen;opacity:.5;pointer-events:none;z-index:30}
+  .ember-glow{position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:1200px;height:600px;background:radial-gradient(ellipse at center,rgba(217,135,74,.4) 0%,rgba(217,135,74,0) 65%);filter:blur(60px);z-index:1}
+  .bottom-glow{position:absolute;bottom:-200px;left:50%;transform:translateX(-50%);width:1100px;height:620px;background:radial-gradient(ellipse at center,rgba(217,135,74,.3) 0%,rgba(217,135,74,0) 60%);filter:blur(70px);z-index:1}
+
+  /* Header */
+  .header{position:absolute;top:80px;left:80px;right:80px;display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.4em;text-transform:uppercase;color:rgba(242,234,218,.6);z-index:8}
+  .header .dot{width:9px;height:9px;background:var(--ember-bright);border-radius:50%;display:inline-block;margin-right:18px;box-shadow:0 0 18px rgba(217,135,74,.9)}
+
+  /* Big mountain landscape — top half */
+  .top-landscape{position:absolute;top:240px;left:0;right:0;height:760px;overflow:hidden;z-index:3}
+  .top-landscape svg{width:100%;height:100%;display:block}
+
+  /* Sun behind landscape */
+  .horizon-sun{
+    position:absolute;left:50%;top:420px;transform:translateX(-50%);
+    width:520px;height:520px;border-radius:50%;
+    background:radial-gradient(circle,#fff5da 0%,#E9C28A 30%,#D9874A 65%,rgba(217,135,74,0) 80%);
+    box-shadow:0 0 220px rgba(217,135,74,.6);
+    z-index:2;
+  }
+  .horizon-sun::before{content:"";position:absolute;inset:-20px;border-radius:50%;border:1px dashed rgba(242,234,218,.3)}
+  .horizon-sun::after{content:"";position:absolute;inset:-50px;border-radius:50%;border:1px dashed rgba(242,234,218,.18)}
+
+  /* Event card — floating ticket */
+  .event-ticket{
+    position:absolute;left:80px;right:80px;bottom:300px;
+    background:linear-gradient(180deg,#fbf3e0 0%,#F2EADA 60%,#E9DEC7 100%);
+    color:var(--ink);
+    border-radius:8px;
+    box-shadow:
+      0 50px 100px -10px rgba(0,0,0,.6),
+      0 100px 160px -30px rgba(217,135,74,.4),
+      inset 0 0 0 1px rgba(17,20,15,.12);
+    z-index:10;overflow:hidden;
+    transform:perspective(1800px) rotateX(2deg);
+  }
+  .event-ticket::before{
+    content:"";position:absolute;left:0;right:0;top:50%;height:0;
+    border-top:1px dashed rgba(17,20,15,.18);
+  }
+  .event-ticket::after{
+    content:"";position:absolute;left:-12px;top:50%;width:24px;height:24px;border-radius:50%;background:var(--moss);transform:translateY(-50%)
+  }
+  .event-ticket .tear-r{
+    position:absolute;right:-12px;top:50%;width:24px;height:24px;border-radius:50%;background:var(--moss);transform:translateY(-50%)
+  }
+
+  .et-top{padding:40px 50px 30px;display:flex;justify-content:space-between;align-items:flex-start}
+  .et-top .left .kicker{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.4em;text-transform:uppercase;color:var(--ember);margin-bottom:14px;display:flex;gap:14px;align-items:center}
+  .et-top .left .kicker .bar{width:30px;height:1px;background:var(--ember)}
+  .et-top h2{font-family:'Fraunces',serif;font-weight:400;font-style:italic;font-size:64px;line-height:.96;letter-spacing:-.02em;color:var(--ink)}
+  .et-top .right{text-align:right;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:rgba(17,20,15,.55)}
+  .et-top .right .num{font-family:'Fraunces',serif;font-size:46px;color:var(--moss);letter-spacing:-.01em;line-height:1;font-style:italic;font-weight:400}
+
+  .et-bottom{padding:30px 50px 40px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;border-top:1px dashed rgba(17,20,15,.18)}
+  .et-bottom .field .k{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:rgba(17,20,15,.5)}
+  .et-bottom .field .v{font-family:'Fraunces',serif;font-size:30px;color:var(--ink);margin-top:8px;line-height:1;letter-spacing:-.005em}
+
+  /* Below ticket — CTA pill */
+  .cta-pill{
+    position:absolute;left:50%;bottom:180px;transform:translateX(-50%);
+    display:inline-flex;align-items:center;gap:18px;
+    background:var(--ember);color:var(--canvas);padding:24px 40px;border-radius:999px;
+    font-family:'JetBrains Mono',monospace;font-size:14px;letter-spacing:.4em;text-transform:uppercase;
+    box-shadow:0 30px 60px -10px rgba(217,135,74,.5),inset 0 -3px 0 rgba(124,69,19,.6);
+    z-index:11
+  }
+  .cta-pill svg{width:18px;height:14px}
+
+  /* Bottom strip */
+  .bottom-strip{position:absolute;left:80px;right:80px;bottom:90px;display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:rgba(242,234,218,.55);z-index:9;border-top:1px solid rgba(242,234,218,.15);padding-top:20px}
+  .bottom-strip .ember{color:var(--ember-bright)}
+
+  /* Corner ticks */
+  .corner{position:absolute;width:36px;height:36px;border:1px solid rgba(242,234,218,.25);z-index:8}
+  .c-tl{top:40px;left:40px;border-right:0;border-bottom:0}
+  .c-tr{top:40px;right:40px;border-left:0;border-bottom:0}
+  .c-bl{bottom:40px;left:40px;border-right:0;border-top:0}
+  .c-br{bottom:40px;right:40px;border-left:0;border-top:0}
+
+  /* Floating birds */
+  .birds{position:absolute;top:380px;right:160px;z-index:5}
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="ember-glow"></div>
+    <div class="bottom-glow"></div>
+
+    <div class="corner c-tl"></div><div class="corner c-tr"></div>
+    <div class="corner c-bl"></div><div class="corner c-br"></div>
+
+    <div class="header">
+      <div><span class="dot"></span>Lorem · Ipsum Tour · MMXXVI</div>
+      <div>★ Vol. III</div>
+    </div>
+
+    <div class="horizon-sun"></div>
+
+    <svg class="birds" width="180" height="60" viewBox="0 0 180 60">
+      <path d="M10 30 q8 -10 16 0 q8 -10 16 0" stroke="#0a0c08" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/>
+      <path d="M70 22 q6 -8 12 0 q6 -8 12 0" stroke="#0a0c08" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".55"/>
+      <path d="M120 35 q7 -9 14 0 q7 -9 14 0" stroke="#0a0c08" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".5"/>
+    </svg>
+
+    <div class="top-landscape">
+      <svg viewBox="0 0 1080 760" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="hgr1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7E9B7E" stop-opacity=".55"/><stop offset="100%" stop-color="#2D5142" stop-opacity=".9"/></linearGradient>
+          <linearGradient id="hgr2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2D5142"/><stop offset="100%" stop-color="#11251c"/></linearGradient>
+          <linearGradient id="hgr3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1B1F18"/><stop offset="100%" stop-color="#070905"/></linearGradient>
+        </defs>
+        <path d="M0 420 L100 380 L240 410 L380 360 L520 390 L660 350 L800 385 L940 350 L1080 380 L1080 760 L0 760 Z" fill="url(#hgr1)"/>
+        <path d="M0 510 L120 470 L280 500 L420 460 L580 495 L720 460 L860 490 L1000 465 L1080 485 L1080 760 L0 760 Z" fill="url(#hgr2)"/>
+        <g fill="#0a0c08">
+          <polygon points="160,475 152,510 168,510"/>
+          <polygon points="340,478 333,510 347,510"/>
+          <polygon points="540,482 532,516 548,516"/>
+          <polygon points="740,478 732,512 748,512"/>
+          <polygon points="920,484 912,518 928,518"/>
+        </g>
+        <path d="M0 600 L80 580 L200 605 L340 570 L500 605 L660 570 L820 605 L960 580 L1080 605 L1080 760 L0 760 Z" fill="url(#hgr3)"/>
+      </svg>
+    </div>
+
+    <div class="event-ticket">
+      <span class="tear-r"></span>
+      <div class="et-top">
+        <div class="left">
+          <div class="kicker"><span class="bar"></span><span>Lorem Tour · Stop</span></div>
+          <h2>Lorem ipsum<br/>dolor sit amet.</h2>
+        </div>
+        <div class="right">
+          <div class="num">07</div>
+          <div style="margin-top:6px">Stop № VII</div>
+        </div>
+      </div>
+      <div class="et-bottom">
+        <div class="field"><div class="k">Date</div><div class="v">XX · X · 26</div></div>
+        <div class="field"><div class="k">Locus</div><div class="v">Lorem, OR</div></div>
+        <div class="field"><div class="k">Hora</div><div class="v">VII PM</div></div>
+      </div>
+    </div>
+
+    <div class="cta-pill">
+      <span>RSVP · Lorem ipsum</span>
+      <svg viewBox="0 0 18 14" fill="none"><path d="M0 7h14M10 1l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div class="bottom-strip">
+      <div>Steave for Oregon</div>
+      <div class="ember">№ 03 / 10</div>
+    </div>
+
+    <div class="grain"></div>
+  </div>
+</body>
+</html>

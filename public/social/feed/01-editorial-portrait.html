@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Feed 01 — Editorial Portrait</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#F2EADA; --canvas-soft:#E9DEC7; --canvas-deep:#D9CBAE;
+    --ink:#11140F; --ink-soft:#1B1F18;
+    --moss:#1F3A2E; --moss-light:#2D5142;
+    --ember:#B6651D; --ember-bright:#D9874A;
+    --sage:#7E9B7E; --stone:#6E6857;
+    --line:rgba(17,20,15,.14); --line-strong:rgba(17,20,15,.32);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#1a1a1a;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px;font-family:'Inter',sans-serif}
+  .canvas{width:1080px;height:1080px;position:relative;overflow:hidden;background:var(--canvas);box-shadow:0 50px 120px rgba(0,0,0,.45)}
+
+  /* Atmospheric layers */
+  .atmo{position:absolute;inset:0}
+  .grain{position:absolute;inset:0;background-image:radial-gradient(rgba(17,20,15,.07) 1px,transparent 1px);background-size:3px 3px;mix-blend-mode:multiply;opacity:.6;pointer-events:none}
+  .ember-orb{
+    position:absolute;width:780px;height:780px;border-radius:50%;
+    top:-220px;right:-260px;
+    background:radial-gradient(circle,rgba(217,135,74,.65) 0%,rgba(217,135,74,.18) 38%,rgba(217,135,74,0) 70%);
+    filter:blur(60px);
+  }
+  .moss-fade{
+    position:absolute;left:-180px;bottom:-260px;width:760px;height:760px;border-radius:50%;
+    background:radial-gradient(circle,rgba(31,58,46,.65) 0%,rgba(31,58,46,.15) 45%,rgba(31,58,46,0) 70%);
+    filter:blur(80px);
+  }
+
+  /* Top tick bar */
+  .tickbar{position:absolute;top:48px;left:60px;right:60px;display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.35em;text-transform:uppercase;color:rgba(17,20,15,.55);z-index:5}
+  .tickbar .left{display:flex;align-items:center;gap:14px}
+  .tickbar .dot{width:8px;height:8px;border-radius:50%;background:var(--ember);box-shadow:0 0 18px rgba(217,135,74,.7)}
+  .tickbar .right{display:flex;gap:30px}
+
+  /* Editorial frame ticks corners */
+  .corner{position:absolute;width:38px;height:38px;border:1px solid rgba(17,20,15,.35);z-index:6}
+  .c-tl{top:34px;left:34px;border-right:0;border-bottom:0}
+  .c-tr{top:34px;right:34px;border-left:0;border-bottom:0}
+  .c-bl{bottom:34px;left:34px;border-right:0;border-top:0}
+  .c-br{bottom:34px;right:34px;border-left:0;border-top:0}
+
+  /* Hero portrait — masked cinematic */
+  .portrait-stage{
+    position:absolute;top:135px;right:70px;width:440px;height:600px;
+    border-radius:6px;overflow:hidden;
+    box-shadow:
+      0 40px 80px -20px rgba(17,20,15,.55),
+      0 100px 140px -40px rgba(31,58,46,.4),
+      inset 0 0 0 1px rgba(17,20,15,.15);
+    transform:perspective(1800px) rotateY(-7deg) rotateX(2deg);
+    transform-origin:center center;
+  }
+  .portrait-stage::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(165deg,rgba(217,135,74,.0) 0%,rgba(217,135,74,.0) 40%,rgba(31,58,46,.45) 100%);
+    mix-blend-mode:multiply;
+  }
+  .portrait-stage::before{
+    content:"";position:absolute;inset:0;z-index:2;
+    background:linear-gradient(180deg,rgba(17,20,15,.45) 0%,rgba(17,20,15,0) 35%,rgba(17,20,15,0) 55%,rgba(17,20,15,.7) 100%);
+  }
+  .portrait-img{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    filter:contrast(1.05) saturate(.9) brightness(.92);
+  }
+  /* Shadow drop behind portrait */
+  .portrait-shadow{
+    position:absolute;top:175px;right:50px;width:440px;height:600px;border-radius:6px;
+    background:linear-gradient(135deg,rgba(31,58,46,.7),rgba(31,58,46,.25));
+    filter:blur(40px);
+    transform:perspective(1800px) rotateY(-7deg) rotateX(2deg) translate(20px,30px);
+    opacity:.7;
+  }
+
+  /* Ember offset block behind portrait */
+  .ember-block{
+    position:absolute;top:155px;right:55px;width:440px;height:600px;
+    background:linear-gradient(135deg,rgba(217,135,74,.35),rgba(182,101,29,.6));
+    border-radius:6px;
+    transform:perspective(1800px) rotateY(-7deg) rotateX(2deg) translate(35px,40px);
+    box-shadow:inset 0 0 0 1px rgba(182,101,29,.3);
+  }
+
+  /* Floating polaroid */
+  .polaroid{
+    position:absolute;right:80px;bottom:170px;width:180px;height:228px;
+    background:var(--canvas);
+    padding:11px 11px 30px;
+    transform:rotate(6deg) perspective(1200px) rotateY(-8deg);
+    box-shadow:
+      0 30px 60px -10px rgba(17,20,15,.45),
+      0 60px 100px -30px rgba(17,20,15,.5),
+      inset 0 0 0 1px rgba(17,20,15,.08);
+    z-index:8;
+  }
+  .polaroid .photo{
+    width:100%;height:180px;background:var(--moss);
+    background-image:
+      radial-gradient(ellipse at 30% 30%,rgba(217,135,74,.45) 0%,rgba(217,135,74,0) 50%),
+      linear-gradient(180deg,#2D5142 0%,#1F3A2E 100%);
+    position:relative;overflow:hidden;
+  }
+  .polaroid .photo svg{position:absolute;inset:0;width:100%;height:100%}
+  .polaroid .label{margin-top:7px;display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.25em;text-transform:uppercase;color:rgba(17,20,15,.55)}
+  .polaroid .label .ember{color:var(--ember)}
+
+  /* Left-side title block */
+  .title-block{position:absolute;left:60px;bottom:240px;max-width:430px;z-index:7}
+  .title-block .eyebrow{display:flex;align-items:center;gap:14px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:rgba(17,20,15,.6);margin-bottom:24px}
+  .title-block .eyebrow .bar{width:38px;height:1px;background:var(--ember)}
+  .title-block h1{
+    font-family:'Fraunces',serif;font-weight:400;font-size:64px;line-height:.96;letter-spacing:-.025em;color:var(--ink);
+    font-feature-settings:"ss01","ss02"
+  }
+  .title-block h1 em{font-style:italic;color:var(--ember);font-weight:400}
+  .title-block .deck{margin-top:22px;font-size:15px;line-height:1.55;color:rgba(17,20,15,.65);max-width:360px}
+
+  /* Bottom meta strip */
+  .meta-strip{
+    position:absolute;left:60px;right:60px;bottom:60px;
+    display:flex;justify-content:space-between;align-items:flex-end;
+    border-top:1px solid var(--line);padding-top:22px;z-index:7
+  }
+  .meta-strip .left-col{display:flex;gap:46px}
+  .meta-cell .k{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.32em;text-transform:uppercase;color:rgba(17,20,15,.5)}
+  .meta-cell .v{font-family:'Fraunces',serif;font-size:26px;color:var(--ink);margin-top:6px;line-height:1}
+  .meta-strip .right-col{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:rgba(17,20,15,.55);text-align:right}
+
+  /* Vertical OR label */
+  .vertical-label{position:absolute;left:18px;top:50%;transform:translateY(-50%) rotate(-90deg);transform-origin:left center;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.5em;text-transform:uppercase;color:rgba(17,20,15,.32);z-index:5}
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="atmo">
+      <div class="ember-orb"></div>
+      <div class="moss-fade"></div>
+      <div class="grain"></div>
+    </div>
+
+    <div class="corner c-tl"></div><div class="corner c-tr"></div>
+    <div class="corner c-bl"></div><div class="corner c-br"></div>
+
+    <div class="vertical-label">EST · MMXXVI · OR</div>
+
+    <div class="tickbar">
+      <div class="left"><span class="dot"></span><span>Campaign 2026 · Oregon</span></div>
+      <div class="right"><span>45.5°N</span><span>123.0°W</span></div>
+    </div>
+
+    <!-- Hero portrait -->
+    <div class="ember-block"></div>
+    <div class="portrait-shadow"></div>
+    <div class="portrait-stage">
+      <img class="portrait-img" alt="Hero placeholder" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=900&h=1200&q=80&auto=format&fit=crop"/>
+    </div>
+
+    <!-- Floating landscape polaroid -->
+    <div class="polaroid">
+      <div class="photo">
+        <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="sk1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#F2EADA"/>
+              <stop offset="100%" stop-color="#E9DEC7"/>
+            </linearGradient>
+          </defs>
+          <rect width="200" height="200" fill="url(#sk1)"/>
+          <circle cx="138" cy="68" r="22" fill="#D9874A" opacity=".85"/>
+          <path d="M0 130 L30 115 L60 125 L90 105 L130 120 L170 110 L200 125 L200 200 L0 200 Z" fill="#7E9B7E"/>
+          <path d="M0 150 L40 135 L80 148 L110 130 L150 150 L200 140 L200 200 L0 200 Z" fill="#2D5142"/>
+          <path d="M0 175 L30 165 L70 178 L110 162 L160 180 L200 170 L200 200 L0 200 Z" fill="#11140F"/>
+        </svg>
+      </div>
+      <div class="label"><span>OR · 26</span><span class="ember">★ 2026</span></div>
+    </div>
+
+    <!-- Title block -->
+    <div class="title-block">
+      <div class="eyebrow"><span class="bar"></span><span>Lorem · Ipsum · Dolor</span></div>
+      <h1>Lorem ipsum<br/>dolor sit <em>amet</em>,<br/>consectetur.</h1>
+      <p class="deck">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+    </div>
+
+    <!-- Meta strip -->
+    <div class="meta-strip">
+      <div class="left-col">
+        <div class="meta-cell"><div class="k">EST.</div><div class="v">2026</div></div>
+        <div class="meta-cell"><div class="k">DIST.</div><div class="v">Oregon</div></div>
+        <div class="meta-cell"><div class="k">PACS</div><div class="v">Zero</div></div>
+      </div>
+      <div class="right-col">VOL. I<br/>№ 01 / 10</div>
+    </div>
+  </div>
+</body>
+</html>

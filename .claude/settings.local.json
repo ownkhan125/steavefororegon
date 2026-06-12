@@ -37,7 +37,18 @@
       "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3001/events/coffee-with-steave-bend)",
       "Bash(OUT_DIR=C:/Users/General/AppData/Local/Temp/audit2 node run.js \"C:/Users/General/AppData/Local/Temp/playwright-responsive-audit.js\")",
       "Bash(mkdir -p \"C:/Users/General/Documents/GitHub/Steavefororegon/campaign/feed\")",
-      "Bash(mkdir -p \"C:/Users/General/Documents/GitHub/Steavefororegon/campaign/stories\")"
+      "Bash(mkdir -p \"C:/Users/General/Documents/GitHub/Steavefororegon/campaign/stories\")",
+      "Bash(mkdir -p C:/Users/General/Documents/GitHub/Steavefororegon/public/social/feed C:/Users/General/Documents/GitHub/Steavefororegon/public/social/stories)",
+      "Bash(cp C:/Users/General/Documents/GitHub/Steavefororegon/campaign/feed/*.html C:/Users/General/Documents/GitHub/Steavefororegon/public/social/feed/)",
+      "Bash(cp C:/Users/General/Documents/GitHub/Steavefororegon/campaign/stories/*.html C:/Users/General/Documents/GitHub/Steavefororegon/public/social/stories/)",
+      "Bash(curl *)",
+      "mcp__ide__getDiagnostics",
+      "Bash(rm -f /tmp/playwright-test-social.js 'C:/Users/General/AppData/Local/Temp/playwright-test-social.js')",
+      "Read(//c/tmp/**)",
+      "Bash(cmd.exe /c dir %TEMP%\\\\\\\\playwright-test-social.js)",
+      "Bash(cp /tmp/playwright-test-social-verify.js 'C:/Users/General/AppData/Local/Temp/social-verify.js')",
+      "Read(//c/Users/General/AppData/Local/Temp/**)",
+      "Bash(cygpath -w /tmp)"
     ]
   }
 }

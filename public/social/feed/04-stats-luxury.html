@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Feed 04 — Luxury Stats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#F2EADA; --canvas-soft:#E9DEC7;
+    --ink:#11140F; --moss:#1F3A2E; --moss-light:#2D5142;
+    --ember:#B6651D; --ember-bright:#D9874A; --sage:#7E9B7E;
+    --line:rgba(242,234,218,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#1a1a1a;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px;font-family:'Inter',sans-serif}
+  .canvas{width:1080px;height:1080px;position:relative;overflow:hidden;background:linear-gradient(135deg,#0D110B 0%,#1F3A2E 100%);color:var(--canvas);box-shadow:0 50px 120px rgba(0,0,0,.55)}
+
+  .grain{position:absolute;inset:0;background-image:radial-gradient(rgba(242,234,218,.06) 1px,transparent 1px);background-size:3px 3px;mix-blend-mode:screen;opacity:.5;pointer-events:none;z-index:10}
+  .glow-1{position:absolute;top:-220px;left:-180px;width:740px;height:740px;border-radius:50%;background:radial-gradient(circle,rgba(217,135,74,.45) 0%,rgba(217,135,74,0) 70%);filter:blur(80px)}
+  .glow-2{position:absolute;bottom:-260px;right:-180px;width:780px;height:780px;border-radius:50%;background:radial-gradient(circle,rgba(126,155,126,.32) 0%,rgba(126,155,126,0) 70%);filter:blur(80px)}
+
+  /* Header */
+  .header{position:absolute;top:60px;left:60px;right:60px;display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.4em;text-transform:uppercase;color:rgba(242,234,218,.6);z-index:5}
+  .header .left{display:flex;gap:14px;align-items:center}
+  .header .dot{width:7px;height:7px;border-radius:50%;background:var(--ember-bright);box-shadow:0 0 16px rgba(217,135,74,.8)}
+
+  /* Title section */
+  .title-section{position:absolute;left:60px;top:140px;right:60px;z-index:5}
+  .title-section .eyebrow{display:inline-flex;gap:14px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:rgba(242,234,218,.55);margin-bottom:20px}
+  .title-section .eyebrow .bar{width:36px;height:1px;background:var(--ember-bright)}
+  .title-section h2{font-family:'Fraunces',serif;font-weight:400;font-size:54px;letter-spacing:-.02em;line-height:1;color:var(--canvas);max-width:680px}
+  .title-section h2 em{font-style:italic;color:var(--ember-bright);font-weight:400}
+
+  /* Stats grid in 3D perspective */
+  .stats-stage{
+    position:absolute;left:60px;right:60px;top:360px;
+    perspective:1600px;perspective-origin:50% 40%;
+  }
+  .stats-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(242,234,218,.1);
+    transform:rotateX(8deg) rotateY(-3deg);transform-style:preserve-3d;
+    box-shadow:0 60px 100px -30px rgba(0,0,0,.7);
+    border:1px solid rgba(242,234,218,.08);
+  }
+  .stat-cell{
+    background:linear-gradient(180deg,rgba(17,20,15,.95),rgba(31,58,46,.92));
+    padding:38px 36px;position:relative;min-height:236px;
+    overflow:hidden;
+  }
+  .stat-cell::after{
+    content:"";position:absolute;top:0;left:0;right:0;height:60%;
+    background:linear-gradient(180deg,rgba(242,234,218,.05),rgba(242,234,218,0));
+    pointer-events:none;
+  }
+  .stat-cell::before{
+    content:"";position:absolute;bottom:0;left:0;width:100%;height:1px;background:var(--ember-bright);transform-origin:left;
+    box-shadow:0 0 16px rgba(217,135,74,.7);
+  }
+  .stat-cell .num{
+    font-family:'Fraunces',serif;font-weight:300;font-size:108px;line-height:.95;letter-spacing:-.04em;color:var(--canvas);
+    display:flex;align-items:baseline;gap:6px;
+  }
+  .stat-cell .num sup{font-size:46px;color:var(--ember-bright);font-weight:400}
+  .stat-cell .label{margin-top:24px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:rgba(242,234,218,.55)}
+  .stat-cell .sub{margin-top:8px;font-family:'Fraunces',serif;font-style:italic;font-size:14px;color:rgba(242,234,218,.45);font-weight:300}
+
+  /* Floating ember spec */
+  .spec-strip{
+    position:absolute;left:60px;right:60px;bottom:60px;display:flex;justify-content:space-between;align-items:center;
+    border-top:1px solid var(--line);padding-top:24px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:rgba(242,234,218,.5);z-index:6;
+  }
+  .spec-strip .lt{display:flex;gap:30px}
+  .spec-strip .accent{color:var(--ember-bright)}
+
+  /* Corner ticks */
+  .crn{position:absolute;width:32px;height:32px;border:1px solid rgba(242,234,218,.18);z-index:5}
+  .crn.tl{top:34px;left:34px;border-right:0;border-bottom:0}
+  .crn.tr{top:34px;right:34px;border-left:0;border-bottom:0}
+  .crn.bl{bottom:34px;left:34px;border-right:0;border-top:0}
+  .crn.br{bottom:34px;right:34px;border-left:0;border-top:0}
+
+  /* Compass deco bottom right of title */
+  .compass{
+    position:absolute;right:60px;top:160px;width:90px;height:90px;
+    border-radius:50%;border:1px solid rgba(242,234,218,.22);
+    display:flex;align-items:center;justify-content:center;
+    z-index:5;opacity:.7;
+  }
+  .compass::before{content:"";position:absolute;inset:8px;border-radius:50%;border:1px dashed rgba(242,234,218,.18)}
+  .compass .needle{width:2px;height:46px;background:linear-gradient(180deg,var(--ember-bright) 50%,rgba(242,234,218,.4) 50%);box-shadow:0 0 12px rgba(217,135,74,.6)}
+  .compass .n{position:absolute;top:6px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.3em;color:rgba(242,234,218,.6)}
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="glow-1"></div>
+    <div class="glow-2"></div>
+
+    <div class="crn tl"></div><div class="crn tr"></div>
+    <div class="crn bl"></div><div class="crn br"></div>
+
+    <div class="header">
+      <div class="left"><span class="dot"></span><span>By the numbers</span></div>
+      <div class="right">№ 04 · Oregon</div>
+    </div>
+
+    <div class="title-section">
+      <div class="eyebrow"><span class="bar"></span><span>Receipts</span></div>
+      <h2>Lorem ipsum dolor<br/>sit <em>amet,</em> consectetur.</h2>
+    </div>
+
+    <div class="compass">
+      <div class="n">N</div>
+      <div class="needle"></div>
+    </div>
+
+    <div class="stats-stage">
+      <div class="stats-grid">
+        <div class="stat-cell">
+          <div class="num">36<sup>°</sup></div>
+          <div class="label">Lorem ipsum dolor</div>
+          <div class="sub">— ipsum consectetur</div>
+        </div>
+        <div class="stat-cell">
+          <div class="num">100<sup>%</sup></div>
+          <div class="label">Sit amet consectetur</div>
+          <div class="sub">— adipiscing elit</div>
+        </div>
+        <div class="stat-cell">
+          <div class="num">04</div>
+          <div class="label">Dolor sit amet</div>
+          <div class="sub">— sed do eiusmod</div>
+        </div>
+        <div class="stat-cell">
+          <div class="num">$0</div>
+          <div class="label">Consectetur adipiscing</div>
+          <div class="sub">— tempor incididunt</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-strip">
+      <div class="lt"><span>Steave / Oregon</span><span>EST. MMXXVI</span></div>
+      <div class="rt"><span class="accent">▲ 04 / 10</span></div>
+    </div>
+
+    <div class="grain"></div>
+  </div>
+</body>
+</html>

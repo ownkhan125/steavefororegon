@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Story 01 — Portrait Hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#F2EADA; --canvas-soft:#E9DEC7;
+    --ink:#11140F; --moss:#1F3A2E; --moss-light:#2D5142;
+    --ember:#B6651D; --ember-bright:#D9874A; --sage:#7E9B7E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#1a1a1a;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px;font-family:'Inter',sans-serif}
+  .canvas{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--ink);color:var(--canvas);box-shadow:0 60px 140px rgba(0,0,0,.55)}
+
+  .grain{position:absolute;inset:0;background-image:radial-gradient(rgba(242,234,218,.05) 1px,transparent 1px);background-size:3px 3px;mix-blend-mode:screen;opacity:.5;pointer-events:none;z-index:30}
+
+  /* Background portrait full bleed */
+  .hero-stage{position:absolute;inset:0}
+  .hero-stage img{width:100%;height:100%;object-fit:cover;filter:contrast(1.1) saturate(.9) brightness(.78)}
+  /* Cinematic gradient overlays */
+  .hero-stage::after{
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(180deg,rgba(17,20,15,.35) 0%,rgba(17,20,15,0) 25%,rgba(17,20,15,0) 50%,rgba(17,20,15,.9) 100%),
+      linear-gradient(135deg,rgba(31,58,46,.35) 0%,rgba(31,58,46,0) 60%);
+  }
+  .hero-stage::before{
+    content:"";position:absolute;top:0;right:0;width:800px;height:1100px;
+    background:radial-gradient(ellipse,rgba(217,135,74,.4) 0%,rgba(217,135,74,0) 60%);
+    filter:blur(60px);mix-blend-mode:screen;
+  }
+
+  /* Top header */
+  .header{position:absolute;top:80px;left:60px;right:60px;display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.4em;text-transform:uppercase;color:rgba(242,234,218,.85);z-index:8}
+  .header .left{display:flex;gap:14px;align-items:center}
+  .header .dot{width:9px;height:9px;background:var(--ember-bright);border-radius:50%;box-shadow:0 0 18px rgba(217,135,74,.9)}
+
+  /* Corner ticks */
+  .corner{position:absolute;width:36px;height:36px;border:1px solid rgba(242,234,218,.4);z-index:7}
+  .c-tl{top:40px;left:40px;border-right:0;border-bottom:0}
+  .c-tr{top:40px;right:40px;border-left:0;border-bottom:0}
+  .c-bl{bottom:40px;left:40px;border-right:0;border-top:0}
+  .c-br{bottom:40px;right:40px;border-left:0;border-top:0}
+
+  /* Vertical side label */
+  .vert{position:absolute;left:42px;top:50%;transform:translateY(-50%) rotate(-90deg);transform-origin:left center;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.5em;text-transform:uppercase;color:rgba(242,234,218,.45);white-space:nowrap;z-index:6}
+
+  /* Title block bottom */
+  .title-zone{position:absolute;left:80px;right:80px;bottom:240px;z-index:10}
+  .title-zone .eyebrow{display:inline-flex;gap:18px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.45em;text-transform:uppercase;color:var(--canvas);background:rgba(17,20,15,.55);backdrop-filter:blur(14px);border:1px solid rgba(242,234,218,.2);padding:12px 24px;border-radius:999px}
+  .title-zone .eyebrow .bar{width:34px;height:1px;background:var(--ember-bright)}
+  .title-zone h1{
+    margin-top:30px;
+    font-family:'Fraunces',serif;font-weight:300;
+    font-size:130px;line-height:.92;letter-spacing:-.035em;
+    color:var(--canvas);
+    text-shadow:0 6px 50px rgba(0,0,0,.55);
+  }
+  .title-zone h1 em{font-style:italic;color:var(--ember-bright);font-weight:400}
+
+  .title-zone p{margin-top:34px;max-width:680px;font-size:22px;line-height:1.5;color:rgba(242,234,218,.85)}
+
+  /* Bottom meta strip */
+  .meta-strip{
+    position:absolute;left:80px;right:80px;bottom:90px;display:flex;justify-content:space-between;align-items:flex-end;
+    border-top:1px solid rgba(242,234,218,.18);padding-top:24px;z-index:10
+  }
+  .meta-strip .left{display:flex;gap:60px}
+  .meta-strip .field .k{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.4em;color:rgba(242,234,218,.55);text-transform:uppercase}
+  .meta-strip .field .v{font-family:'Fraunces',serif;font-size:32px;color:var(--canvas);margin-top:8px;line-height:1}
+  .meta-strip .right{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.4em;text-transform:uppercase;color:var(--ember-bright);text-align:right}
+
+  /* Floating coordinate label upper right */
+  .coord-tag{
+    position:absolute;top:170px;right:80px;
+    display:flex;flex-direction:column;align-items:flex-end;gap:6px;
+    background:rgba(17,20,15,.55);backdrop-filter:blur(14px);
+    border:1px solid rgba(242,234,218,.18);
+    padding:18px 22px;border-radius:4px;z-index:8;
+    box-shadow:0 24px 50px rgba(0,0,0,.4);
+  }
+  .coord-tag .k{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.4em;color:rgba(242,234,218,.5);text-transform:uppercase}
+  .coord-tag .v{font-family:'Fraunces',serif;font-size:24px;color:var(--canvas);line-height:1}
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="hero-stage">
+      <img alt="Hero placeholder" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1100&h=1700&q=80&auto=format&fit=crop"/>
+    </div>
+
+    <div class="corner c-tl"></div><div class="corner c-tr"></div>
+    <div class="corner c-bl"></div><div class="corner c-br"></div>
+
+    <div class="header">
+      <div class="left"><span class="dot"></span><span>Steave for Oregon · 2026</span></div>
+      <div class="right">★ Vol. I</div>
+    </div>
+
+    <div class="coord-tag">
+      <div class="k">Coordinates</div>
+      <div class="v">45.5°N · 123.0°W</div>
+    </div>
+
+    <span class="vert">Lorem · Ipsum · Dolor · Sit · Amet</span>
+
+    <div class="title-zone">
+      <div class="eyebrow"><span class="bar"></span><span>Lorem ipsum</span></div>
+      <h1>Lorem ipsum<br/>dolor <em>sit</em><br/>amet.</h1>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.</p>
+    </div>
+
+    <div class="meta-strip">
+      <div class="left">
+        <div class="field"><div class="k">Est.</div><div class="v">2026</div></div>
+        <div class="field"><div class="k">Dist.</div><div class="v">Oregon</div></div>
+        <div class="field"><div class="k">PACs</div><div class="v">Zero</div></div>
+      </div>
+      <div class="right">№ 01<br/>— 10 —</div>
+    </div>
+
+    <div class="grain"></div>
+  </div>
+</body>
+</html>

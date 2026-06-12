@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Story 09 — Coordinates Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#F2EADA; --canvas-soft:#E9DEC7;
+    --ink:#11140F; --moss:#1F3A2E; --moss-light:#2D5142;
+    --ember:#B6651D; --ember-bright:#D9874A; --sage:#7E9B7E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#1a1a1a;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px;font-family:'Inter',sans-serif}
+  .canvas{width:1080px;height:1920px;position:relative;overflow:hidden;background:#0a0c08;color:var(--canvas);box-shadow:0 60px 140px rgba(0,0,0,.6)}
+
+  .bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#1F3A2E 0%,#11251c 40%,#0a0c08 90%)}
+  .grain{position:absolute;inset:0;background-image:radial-gradient(rgba(242,234,218,.06) 1px,transparent 1px);background-size:3px 3px;mix-blend-mode:screen;opacity:.45;pointer-events:none;z-index:30}
+
+  /* Grid pattern */
+  .grid-pat{position:absolute;inset:0;
+    background-image:
+      linear-gradient(90deg,rgba(242,234,218,.04) 1px,transparent 1px),
+      linear-gradient(0deg,rgba(242,234,218,.04) 1px,transparent 1px);
+    background-size:60px 60px;mix-blend-mode:screen
+  }
+
+  /* Header */
+  .header{position:absolute;top:80px;left:80px;right:80px;display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.4em;text-transform:uppercase;color:rgba(242,234,218,.6);z-index:8}
+  .header .dot{width:9px;height:9px;background:var(--ember-bright);border-radius:50%;display:inline-block;margin-right:18px;box-shadow:0 0 18px rgba(217,135,74,.9)}
+
+  /* Map stage — Oregon outline glow */
+  .map-stage{
+    position:absolute;left:60px;right:60px;top:200px;height:1000px;z-index:5;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .map-stage svg{width:100%;height:100%;filter:drop-shadow(0 30px 60px rgba(217,135,74,.3))}
+
+  /* Corner stat cards */
+  .stat-card{
+    position:absolute;background:rgba(17,20,15,.6);backdrop-filter:blur(16px);
+    border:1px solid rgba(242,234,218,.18);
+    border-radius:6px;padding:24px 28px;color:var(--canvas);z-index:9;
+    box-shadow:0 24px 50px rgba(0,0,0,.4);
+  }
+  .stat-card .k{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:rgba(242,234,218,.5)}
+  .stat-card .v{font-family:'Fraunces',serif;font-size:42px;color:var(--canvas);margin-top:8px;line-height:1;letter-spacing:-.02em}
+  .stat-card .v sup{font-size:22px;color:var(--ember-bright)}
+
+  .sc1{top:280px;left:80px;border-left:3px solid var(--ember)}
+  .sc2{top:280px;right:80px;text-align:right;border-right:3px solid var(--ember)}
+  .sc3{bottom:540px;left:80px;border-left:3px solid var(--sage)}
+  .sc4{bottom:540px;right:80px;text-align:right;border-right:3px solid var(--sage)}
+
+  /* Pin markers */
+  .pin{position:absolute;z-index:7}
+  .pin .ring{width:32px;height:32px;border-radius:50%;border:2px solid var(--ember-bright);box-shadow:0 0 20px rgba(217,135,74,.7)}
+  .pin .ring::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;background:var(--ember-bright);box-shadow:0 0 14px rgba(217,135,74,.9)}
+  .pin .ring::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:1px dashed rgba(217,135,74,.4);animation:none}
+  .pin .lbl{position:absolute;left:42px;top:-2px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--ember-bright);white-space:nowrap}
+
+  .p1{top:550px;left:380px}
+  .p2{top:720px;left:540px}
+  .p3{top:880px;left:420px}
+  .p4{top:1020px;left:580px}
+
+  /* Title at bottom */
+  .title{position:absolute;left:80px;right:80px;bottom:280px;z-index:10;text-align:center}
+  .title .eyebrow{display:inline-flex;align-items:center;gap:16px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:rgba(242,234,218,.7);margin-bottom:24px}
+  .title .eyebrow .bar{width:36px;height:1px;background:var(--ember-bright)}
+  .title h1{font-family:'Fraunces',serif;font-weight:300;font-style:italic;font-size:84px;line-height:.95;letter-spacing:-.025em;color:var(--canvas);text-shadow:0 6px 40px rgba(0,0,0,.5)}
+  .title h1 .acc{font-style:normal;color:var(--ember-bright);font-weight:400}
+
+  /* Bottom strip */
+  .bottom-strip{position:absolute;left:80px;right:80px;bottom:80px;display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:rgba(242,234,218,.5);z-index:11;border-top:1px solid rgba(242,234,218,.15);padding-top:24px}
+  .bottom-strip .ember{color:var(--ember-bright)}
+
+  /* Corner ticks */
+  .corner{position:absolute;width:36px;height:36px;border:1px solid rgba(242,234,218,.22);z-index:7}
+  .c-tl{top:40px;left:40px;border-right:0;border-bottom:0}
+  .c-tr{top:40px;right:40px;border-left:0;border-bottom:0}
+  .c-bl{bottom:40px;left:40px;border-right:0;border-top:0}
+  .c-br{bottom:40px;right:40px;border-left:0;border-top:0}
+
+  /* Compass */
+  .compass{position:absolute;top:1240px;left:80px;width:90px;height:90px;border-radius:50%;border:1px solid rgba(242,234,218,.3);display:flex;align-items:center;justify-content:center;z-index:9}
+  .compass::before{content:"";position:absolute;inset:6px;border-radius:50%;border:1px dashed rgba(242,234,218,.2)}
+  .compass .n{width:2px;height:38px;background:linear-gradient(180deg,var(--ember-bright) 50%,rgba(242,234,218,.4) 50%);box-shadow:0 0 10px rgba(217,135,74,.7)}
+  .compass .ntxt{position:absolute;top:6px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.3em;color:rgba(242,234,218,.7)}
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="bg"></div>
+    <div class="grid-pat"></div>
+
+    <div class="corner c-tl"></div><div class="corner c-tr"></div>
+    <div class="corner c-bl"></div><div class="corner c-br"></div>
+
+    <div class="header">
+      <div><span class="dot"></span>36 Counties · Vol. IX</div>
+      <div>45.5°N · 123.0°W</div>
+    </div>
+
+    <!-- Stylized Oregon outline -->
+    <div class="map-stage">
+      <svg viewBox="0 0 900 600" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="orFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2D5142" stop-opacity=".55"/>
+            <stop offset="100%" stop-color="#1F3A2E" stop-opacity=".95"/>
+          </linearGradient>
+          <linearGradient id="orStroke" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#D9874A"/>
+            <stop offset="100%" stop-color="#B6651D"/>
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- Stylized Oregon shape -->
+        <path d="M120 130 L760 100 L820 130 L830 220 L815 320 L810 410 L780 480 L660 510 L540 495 L380 505 L240 495 L130 470 L100 410 L95 290 L110 200 Z"
+              fill="url(#orFill)" stroke="url(#orStroke)" stroke-width="2" filter="url(#glow)"/>
+        <!-- River line -->
+        <path d="M180 220 Q360 280 480 240 T780 280" stroke="#7E9B7E" stroke-width="1.4" fill="none" opacity=".6" stroke-dasharray="4 6"/>
+        <!-- Coastline waves -->
+        <path d="M120 130 Q116 200 110 260 Q108 320 112 380 Q116 440 130 470" stroke="#D9874A" stroke-width="1.6" fill="none" opacity=".5"/>
+        <!-- City dots (placeholder) -->
+        <g fill="#F2EADA">
+          <circle cx="240" cy="220" r="3"/>
+          <circle cx="380" cy="200" r="3"/>
+          <circle cx="520" cy="250" r="3"/>
+          <circle cx="660" cy="280" r="3"/>
+          <circle cx="280" cy="340" r="2"/>
+          <circle cx="440" cy="380" r="2"/>
+          <circle cx="600" cy="400" r="2"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Pin overlays -->
+    <div class="pin p1"><div class="ring"></div><div class="lbl">★ Lorem</div></div>
+    <div class="pin p2"><div class="ring"></div><div class="lbl">★ Ipsum</div></div>
+    <div class="pin p3"><div class="ring"></div><div class="lbl">★ Dolor</div></div>
+    <div class="pin p4"><div class="ring"></div><div class="lbl">★ Amet</div></div>
+
+    <div class="stat-card sc1"><div class="k">Counties</div><div class="v">36</div></div>
+    <div class="stat-card sc2"><div class="k">Visits</div><div class="v">120<sup>+</sup></div></div>
+    <div class="stat-card sc3"><div class="k">Town halls</div><div class="v">42</div></div>
+    <div class="stat-card sc4"><div class="k">PACs</div><div class="v">$0</div></div>
+
+    <div class="compass"><div class="ntxt">N</div><div class="n"></div></div>
+
+    <div class="title">
+      <div class="eyebrow"><span class="bar"></span><span>Lorem · 36 counties</span><span class="bar"></span></div>
+      <h1>Lorem ipsum<br/><span class="acc">dolor</span> sit amet.</h1>
+    </div>
+
+    <div class="bottom-strip">
+      <div>Steave for Oregon · MMXXVI</div>
+      <div class="ember">№ 09 / 10</div>
+    </div>
+
+    <div class="grain"></div>
+  </div>
+</body>
+</html>

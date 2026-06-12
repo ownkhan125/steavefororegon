@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Story 10 — Finale Monogram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#F2EADA; --canvas-soft:#E9DEC7;
+    --ink:#11140F; --moss:#1F3A2E;
+    --ember:#B6651D; --ember-bright:#D9874A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#1a1a1a;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px;font-family:'Inter',sans-serif}
+  .canvas{width:1080px;height:1920px;position:relative;overflow:hidden;background:#070905;color:var(--canvas);box-shadow:0 60px 140px rgba(0,0,0,.6)}
+
+  .bg-grad{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,#1F3A2E 0%,#11251c 30%,#0a0c08 70%,#070905 100%)}
+  .grain{position:absolute;inset:0;background-image:radial-gradient(rgba(242,234,218,.06) 1px,transparent 1px);background-size:3px 3px;mix-blend-mode:screen;opacity:.5;pointer-events:none;z-index:30}
+
+  /* Ember spot */
+  .ember-spot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1100px;height:1400px;background:radial-gradient(ellipse,rgba(217,135,74,.22) 0%,rgba(217,135,74,0) 60%);filter:blur(60px);z-index:1}
+
+  /* Concentric rings */
+  .ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(242,234,218,.1);pointer-events:none;z-index:2}
+  .r1{width:920px;height:920px}
+  .r2{width:760px;height:760px;border-style:dashed;border-color:rgba(242,234,218,.18)}
+  .r3{width:600px;height:600px;border-color:rgba(217,135,74,.35);box-shadow:0 0 60px rgba(217,135,74,.2)}
+  .r4{width:420px;height:420px;border-color:rgba(242,234,218,.22)}
+
+  /* Compass marks */
+  .compass-marks{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:960px;height:960px;pointer-events:none;z-index:3}
+  .compass-marks svg{width:100%;height:100%;overflow:visible}
+
+  /* Monogram big */
+  .mono{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:340px;height:340px;z-index:6;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .mono .letter{
+    font-family:'Fraunces',serif;font-weight:600;font-style:italic;
+    font-size:380px;line-height:1;color:var(--canvas);
+    text-shadow:
+      0 0 60px rgba(217,135,74,.6),
+      0 0 20px rgba(217,135,74,.4),
+      0 6px 0 #B6651D,
+      0 12px 0 #7c4513,
+      0 24px 60px rgba(0,0,0,.6);
+  }
+  .mono::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(217,135,74,.35) 0%,rgba(217,135,74,0) 70%);z-index:-1}
+
+  /* Top arc */
+  .arc-zone{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:780px;height:780px;z-index:5}
+  .arc-zone svg{width:100%;height:100%;overflow:visible}
+
+  /* Top label */
+  .top-label{
+    position:absolute;top:120px;left:0;right:0;text-align:center;z-index:10;
+  }
+  .top-label .row{font-family:'JetBrains Mono',monospace;font-size:14px;letter-spacing:.5em;text-transform:uppercase;color:rgba(242,234,218,.6)}
+  .top-label .dot{display:inline-block;vertical-align:middle;width:9px;height:9px;border-radius:50%;background:var(--ember-bright);margin:0 18px;box-shadow:0 0 18px rgba(217,135,74,.9)}
+  .top-label .name{margin-top:18px;font-family:'Fraunces',serif;font-style:italic;font-weight:400;font-size:46px;color:var(--canvas);letter-spacing:-.015em}
+  .top-label .name .acc{color:var(--ember-bright);font-style:normal;font-weight:500}
+
+  /* Bottom block */
+  .bottom-block{position:absolute;left:0;right:0;bottom:280px;text-align:center;z-index:10}
+  .bottom-block .tagline{font-family:'Fraunces',serif;font-weight:300;font-size:60px;font-style:italic;color:var(--canvas);letter-spacing:-.02em;line-height:1.04}
+  .bottom-block .tagline em{font-style:normal;color:var(--ember-bright);font-weight:400}
+  .bottom-block .sub{margin-top:30px;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.5em;text-transform:uppercase;color:rgba(242,234,218,.6)}
+
+  /* CTA pill */
+  .cta-pill{
+    position:absolute;left:50%;bottom:150px;transform:translateX(-50%);
+    background:var(--ember);color:var(--canvas);
+    padding:24px 44px;border-radius:999px;
+    font-family:'JetBrains Mono',monospace;font-size:14px;letter-spacing:.4em;text-transform:uppercase;
+    box-shadow:0 30px 60px -10px rgba(217,135,74,.5),inset 0 -3px 0 rgba(124,69,19,.6);
+    z-index:12;display:inline-flex;align-items:center;gap:16px;
+  }
+
+  /* Corner ticks */
+  .corner{position:absolute;width:38px;height:38px;border:1px solid rgba(242,234,218,.2);z-index:8}
+  .c-tl{top:40px;left:40px;border-right:0;border-bottom:0}
+  .c-tr{top:40px;right:40px;border-left:0;border-bottom:0}
+  .c-bl{bottom:40px;left:40px;border-right:0;border-top:0}
+  .c-br{bottom:40px;right:40px;border-left:0;border-top:0}
+
+  /* Sparks */
+  .spark{position:absolute;border-radius:50%;background:var(--ember-bright);box-shadow:0 0 16px rgba(217,135,74,.9);z-index:6}
+  .sp1{top:480px;left:200px;width:5px;height:5px}
+  .sp2{top:560px;right:200px;width:4px;height:4px;opacity:.8}
+  .sp3{bottom:580px;left:180px;width:6px;height:6px;opacity:.7}
+  .sp4{bottom:680px;right:240px;width:3px;height:3px;opacity:.5}
+
+  /* Mini footer */
+  .mini{position:absolute;bottom:50px;left:60px;right:60px;display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:rgba(242,234,218,.35);z-index:12}
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="bg-grad"></div>
+    <div class="ember-spot"></div>
+
+    <div class="corner c-tl"></div><div class="corner c-tr"></div>
+    <div class="corner c-bl"></div><div class="corner c-br"></div>
+
+    <div class="top-label">
+      <div class="row">★<span class="dot"></span>STEAVE FOR OREGON<span class="dot"></span>★</div>
+      <div class="name">— <span class="acc">Lorem</span> Ipsum —</div>
+    </div>
+
+    <div class="ring r1"></div>
+    <div class="ring r2"></div>
+    <div class="ring r3"></div>
+    <div class="ring r4"></div>
+
+    <div class="compass-marks">
+      <svg viewBox="0 0 960 960">
+        <g stroke="#F2EADA" stroke-opacity=".4" stroke-width="1">
+          <line x1="480" y1="0" x2="480" y2="22"/>
+          <line x1="480" y1="938" x2="480" y2="960"/>
+          <line x1="0" y1="480" x2="22" y2="480"/>
+          <line x1="938" y1="480" x2="960" y2="480"/>
+        </g>
+        <g stroke="#F2EADA" stroke-opacity=".22" stroke-width="1">
+          <line x1="158" y1="158" x2="172" y2="172"/>
+          <line x1="802" y1="158" x2="788" y2="172"/>
+          <line x1="158" y1="802" x2="172" y2="788"/>
+          <line x1="802" y1="802" x2="788" y2="788"/>
+        </g>
+        <text x="480" y="14" text-anchor="middle" fill="#D9874A" font-family="JetBrains Mono, monospace" font-size="12" letter-spacing="4">N</text>
+        <text x="480" y="956" text-anchor="middle" fill="#F2EADA" fill-opacity=".5" font-family="JetBrains Mono, monospace" font-size="12" letter-spacing="4">S</text>
+        <text x="12" y="485" text-anchor="middle" fill="#F2EADA" fill-opacity=".5" font-family="JetBrains Mono, monospace" font-size="12" letter-spacing="4">W</text>
+        <text x="948" y="485" text-anchor="middle" fill="#F2EADA" fill-opacity=".5" font-family="JetBrains Mono, monospace" font-size="12" letter-spacing="4">E</text>
+      </svg>
+    </div>
+
+    <div class="arc-zone">
+      <svg viewBox="0 0 780 780">
+        <defs>
+          <path id="arcTop10" d="M 70 390 a 320 320 0 0 1 640 0"/>
+          <path id="arcBot10" d="M 70 390 a 320 320 0 0 0 640 0"/>
+        </defs>
+        <text fill="#F2EADA" fill-opacity=".75" font-family="JetBrains Mono, monospace" font-size="16" letter-spacing="8">
+          <textPath href="#arcTop10" startOffset="50%" text-anchor="middle">★ EST · MMXXVI · OREGON · ZERO PAC DOLLARS ★</textPath>
+        </text>
+        <text fill="#D9874A" fill-opacity=".85" font-family="JetBrains Mono, monospace" font-size="14" letter-spacing="10">
+          <textPath href="#arcBot10" startOffset="50%" text-anchor="middle">— 36 COUNTIES · ROOTED IN OREGON —</textPath>
+        </text>
+      </svg>
+    </div>
+
+    <div class="mono">
+      <div class="letter">S</div>
+    </div>
+
+    <div class="spark sp1"></div>
+    <div class="spark sp2"></div>
+    <div class="spark sp3"></div>
+    <div class="spark sp4"></div>
+
+    <div class="bottom-block">
+      <div class="tagline">Lorem ipsum<br/><em>— sit amet.</em></div>
+      <div class="sub">Lorem · Ipsum · Dolor</div>
+    </div>
+
+    <div class="cta-pill">
+      <span>Lorem ipsum · join us</span>
+      <svg width="18" height="14" viewBox="0 0 18 14" fill="none"><path d="M0 7h14M10 1l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div class="mini">
+      <div>Vol. X · The Series</div>
+      <div>★ 10 / 10 ★</div>
+    </div>
+
+    <div class="grain"></div>
+  </div>
+</body>
+</html>

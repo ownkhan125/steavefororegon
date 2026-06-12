@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Feed 02 — Typographic Manifesto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#F2EADA; --canvas-soft:#E9DEC7;
+    --ink:#11140F; --ink-soft:#1B1F18;
+    --moss:#1F3A2E; --moss-light:#2D5142;
+    --ember:#B6651D; --ember-bright:#D9874A; --sage:#7E9B7E;
+    --line:rgba(242,234,218,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#1a1a1a;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px;font-family:'Inter',sans-serif}
+  .canvas{width:1080px;height:1080px;position:relative;overflow:hidden;background:var(--ink);color:var(--canvas);box-shadow:0 50px 120px rgba(0,0,0,.6)}
+
+  /* Atmospheric depth — moss glow bottom + ember rim top */
+  .bg-layer{position:absolute;inset:0}
+  .moss-glow{
+    position:absolute;left:50%;bottom:-380px;transform:translateX(-50%);
+    width:1300px;height:780px;border-radius:50%;
+    background:radial-gradient(ellipse at center,rgba(45,81,66,.55) 0%,rgba(31,58,46,.25) 35%,rgba(17,20,15,0) 65%);
+    filter:blur(80px);
+  }
+  .ember-rim{
+    position:absolute;top:-380px;left:-150px;width:1280px;height:680px;
+    background:radial-gradient(ellipse at center,rgba(217,135,74,.45) 0%,rgba(182,101,29,.18) 40%,rgba(17,20,15,0) 70%);
+    filter:blur(70px);
+  }
+  .grain{position:absolute;inset:0;background-image:radial-gradient(rgba(242,234,218,.05) 1px,transparent 1px);background-size:3px 3px;mix-blend-mode:screen;opacity:.55;pointer-events:none}
+
+  /* 3D wireframe sun graphic top-right */
+  .sun{
+    position:absolute;top:80px;right:90px;width:220px;height:220px;
+    transform:perspective(900px) rotateX(60deg) rotateZ(-10deg);
+    transform-style:preserve-3d;
+  }
+  .sun svg{width:100%;height:100%;filter:drop-shadow(0 30px 50px rgba(217,135,74,.4))}
+
+  /* Header */
+  .header{position:absolute;top:60px;left:60px;right:60px;display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.4em;text-transform:uppercase;color:rgba(242,234,218,.55);z-index:5}
+  .header .left{display:flex;gap:14px;align-items:center}
+  .header .dot{width:7px;height:7px;border-radius:50%;background:var(--ember);box-shadow:0 0 16px rgba(217,135,74,.8)}
+
+  /* Big typographic statement */
+  .lockup{position:absolute;left:60px;top:260px;right:60px;z-index:5}
+  .lockup .index{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.4em;text-transform:uppercase;color:rgba(242,234,218,.5);margin-bottom:38px;display:flex;gap:16px;align-items:center}
+  .lockup .index .bar{width:48px;height:1px;background:var(--ember)}
+  .lockup h1{
+    font-family:'Fraunces',serif;font-weight:300;
+    font-size:172px;line-height:.86;letter-spacing:-.045em;
+    color:var(--canvas);
+    text-shadow:0 4px 60px rgba(217,135,74,.12);
+  }
+  .lockup h1 .accent{color:var(--ember-bright);font-style:italic;font-weight:400}
+  .lockup h1 .small{font-size:120px;letter-spacing:-.04em;color:rgba(242,234,218,.85)}
+
+  /* Underline ember */
+  .underline-ember{position:absolute;left:60px;top:790px;width:140px;height:3px;background:linear-gradient(90deg,var(--ember-bright),var(--ember));border-radius:2px;box-shadow:0 0 30px rgba(217,135,74,.5);z-index:6}
+
+  /* Footer trio */
+  .footer{position:absolute;left:60px;right:60px;bottom:60px;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px;align-items:end;z-index:6;border-top:1px solid var(--line);padding-top:24px}
+  .footer .col h4{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.4em;text-transform:uppercase;color:rgba(242,234,218,.45);margin-bottom:10px}
+  .footer .col p{font-family:'Fraunces',serif;font-size:15px;line-height:1.45;color:rgba(242,234,218,.78);font-weight:300}
+  .footer .col .big{font-family:'Fraunces',serif;font-size:34px;color:var(--canvas);line-height:1;letter-spacing:-.01em}
+  .footer .col.right{text-align:right;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:rgba(242,234,218,.5)}
+
+  /* Vertical side rule */
+  .side-rule{position:absolute;right:34px;top:160px;bottom:160px;width:1px;background:linear-gradient(180deg,transparent,rgba(242,234,218,.25),transparent);z-index:4}
+  .side-rule::before{content:"§ 02 / X";position:absolute;top:50%;right:8px;transform:translateY(-50%) rotate(90deg);transform-origin:right center;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.4em;color:rgba(242,234,218,.4);white-space:nowrap}
+
+  /* Ember spark trail (deco) */
+  .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--ember-bright);box-shadow:0 0 24px rgba(217,135,74,.9)}
+  .s1{top:230px;left:480px}
+  .s2{top:880px;left:740px;width:4px;height:4px;opacity:.7}
+  .s3{top:330px;left:800px;width:3px;height:3px;opacity:.5}
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="bg-layer">
+      <div class="ember-rim"></div>
+      <div class="moss-glow"></div>
+      <div class="grain"></div>
+    </div>
+
+    <!-- Sun wireframe (3D) -->
+    <div class="sun">
+      <svg viewBox="0 0 220 220">
+        <defs>
+          <radialGradient id="sunGrad" cx=".4" cy=".4" r=".6">
+            <stop offset="0%" stop-color="#F2EADA" stop-opacity=".9"/>
+            <stop offset="40%" stop-color="#D9874A" stop-opacity=".85"/>
+            <stop offset="100%" stop-color="#B6651D" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="110" cy="110" r="58" fill="url(#sunGrad)"/>
+        <circle cx="110" cy="110" r="70" fill="none" stroke="#D9874A" stroke-width=".8" stroke-dasharray="2 5" opacity=".7"/>
+        <circle cx="110" cy="110" r="85" fill="none" stroke="#D9874A" stroke-width=".6" stroke-dasharray="1 7" opacity=".5"/>
+        <circle cx="110" cy="110" r="100" fill="none" stroke="#D9874A" stroke-width=".4" stroke-dasharray="1 9" opacity=".3"/>
+      </svg>
+    </div>
+
+    <div class="header">
+      <div class="left"><span class="dot"></span><span>Manifesto · Vol. II</span></div>
+      <div class="right">2026 — Oregon</div>
+    </div>
+
+    <div class="lockup">
+      <div class="index"><span class="bar"></span><span>Lorem ipsum</span></div>
+      <h1>
+        Lorem<br/>
+        <span class="accent">ipsum</span><br/>
+        <span class="small">dolor sit.</span>
+      </h1>
+    </div>
+
+    <div class="underline-ember"></div>
+
+    <div class="spark s1"></div>
+    <div class="spark s2"></div>
+    <div class="spark s3"></div>
+
+    <div class="side-rule"></div>
+
+    <div class="footer">
+      <div class="col">
+        <h4>Et cetera</h4>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</p>
+      </div>
+      <div class="col">
+        <h4>Anno</h4>
+        <div class="big">MMXXVI</div>
+      </div>
+      <div class="col right">
+        <div>STEAVE / OR</div>
+        <div style="margin-top:8px;color:var(--ember-bright)">— 02 / 10 —</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

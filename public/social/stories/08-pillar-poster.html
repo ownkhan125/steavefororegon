@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Story 08 — Pillar Poster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#F2EADA; --canvas-soft:#E9DEC7;
+    --ink:#11140F; --moss:#1F3A2E; --moss-light:#2D5142;
+    --ember:#B6651D; --ember-bright:#D9874A; --sage:#7E9B7E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#1a1a1a;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px;font-family:'Inter',sans-serif}
+  .canvas{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--ember);box-shadow:0 60px 140px rgba(0,0,0,.55)}
+
+  .bg{position:absolute;inset:0;background:radial-gradient(ellipse at 40% 20%,#E9C28A 0%,#D9874A 30%,#B6651D 60%,#7c4513 100%)}
+  .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,20,15,0) 60%,rgba(17,20,15,.55) 100%)}
+
+  .grain{position:absolute;inset:0;background-image:radial-gradient(rgba(17,20,15,.1) 1px,transparent 1px);background-size:3px 3px;mix-blend-mode:multiply;opacity:.55;pointer-events:none;z-index:30}
+
+  /* Sun massive top */
+  .top-sun{
+    position:absolute;left:50%;top:200px;transform:translateX(-50%);
+    width:780px;height:780px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#fff5da 0%,#F2EADA 30%,#E9C28A 60%,rgba(217,135,74,0) 80%);
+    box-shadow:0 0 280px rgba(255,240,200,.7);
+    z-index:1
+  }
+  .top-sun::before{content:"";position:absolute;inset:-30px;border-radius:50%;border:1px dashed rgba(242,234,218,.4)}
+  .top-sun::after{content:"";position:absolute;inset:-60px;border-radius:50%;border:1px dashed rgba(242,234,218,.25)}
+
+  /* Header */
+  .header{position:absolute;top:80px;left:80px;right:80px;display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.4em;text-transform:uppercase;color:rgba(17,20,15,.7);z-index:10}
+  .header .left{display:inline-flex;align-items:center;gap:18px;background:rgba(242,234,218,.6);backdrop-filter:blur(14px);padding:10px 22px;border-radius:999px;border:1px solid rgba(17,20,15,.18)}
+  .header .dot{width:8px;height:8px;background:var(--moss);border-radius:50%}
+
+  /* Title — huge poster */
+  .poster{position:absolute;left:80px;right:80px;top:920px;z-index:8;text-align:center}
+  .poster .kick{display:inline-flex;gap:18px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.45em;text-transform:uppercase;color:rgba(17,20,15,.7);margin-bottom:26px}
+  .poster .kick .bar{width:36px;height:1px;background:var(--ink)}
+  .poster h1{
+    font-family:'Fraunces',serif;font-weight:300;font-size:200px;line-height:.84;letter-spacing:-.045em;color:var(--ink);
+    text-shadow:0 8px 30px rgba(124,69,19,.3);
+  }
+  .poster h1 .it{font-style:italic;color:var(--canvas);font-weight:400}
+
+  /* Three pillars below */
+  .pillar-grid{
+    position:absolute;left:80px;right:80px;top:1400px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;z-index:9
+  }
+  .pillar{
+    background:rgba(17,20,15,.65);backdrop-filter:blur(18px);
+    border:1px solid rgba(242,234,218,.18);
+    border-radius:8px;padding:32px 26px 28px;
+    box-shadow:0 30px 60px -10px rgba(0,0,0,.5),inset 0 -2px 0 rgba(217,135,74,.4);
+    color:var(--canvas);
+    position:relative;overflow:hidden;
+  }
+  .pillar::after{content:"";position:absolute;top:0;left:0;right:0;height:60%;background:linear-gradient(180deg,rgba(242,234,218,.05),rgba(242,234,218,0));pointer-events:none}
+  .pillar .num{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.4em;color:var(--ember-bright);text-transform:uppercase}
+  .pillar h3{margin-top:50px;font-family:'Fraunces',serif;font-style:italic;font-weight:400;font-size:30px;line-height:1.05;letter-spacing:-.01em}
+  .pillar p{margin-top:14px;font-size:13px;color:rgba(242,234,218,.75);line-height:1.5}
+  .pillar .bar{margin-top:18px;width:24px;height:1px;background:var(--ember-bright)}
+
+  /* Bottom strip */
+  .bottom-strip{position:absolute;left:80px;right:80px;bottom:80px;display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:rgba(17,20,15,.7);z-index:11;border-top:1px solid rgba(17,20,15,.25);padding-top:24px}
+  .bottom-strip .accent{color:var(--ink);font-weight:500}
+
+  /* Corner ticks */
+  .corner{position:absolute;width:38px;height:38px;border:1px solid rgba(17,20,15,.32);z-index:9}
+  .c-tl{top:40px;left:40px;border-right:0;border-bottom:0}
+  .c-tr{top:40px;right:40px;border-left:0;border-bottom:0}
+  .c-bl{bottom:40px;left:40px;border-right:0;border-top:0}
+  .c-br{bottom:40px;right:40px;border-left:0;border-top:0}
+
+  /* Floating sparks */
+  .spark{position:absolute;border-radius:50%;background:#fff5da;box-shadow:0 0 16px rgba(255,240,200,.9);z-index:6}
+  .sp1{top:340px;left:240px;width:5px;height:5px}
+  .sp2{top:520px;left:820px;width:4px;height:4px;opacity:.8}
+  .sp3{top:760px;left:160px;width:6px;height:6px;opacity:.7}
+  .sp4{top:680px;left:920px;width:3px;height:3px;opacity:.6}
+
+  /* Vertical label */
+  .vert{position:absolute;right:34px;top:50%;transform:translateY(-50%) rotate(90deg);transform-origin:right center;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.5em;text-transform:uppercase;color:rgba(17,20,15,.55);z-index:5;white-space:nowrap}
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="bg"></div>
+    <div class="top-sun"></div>
+
+    <div class="spark sp1"></div>
+    <div class="spark sp2"></div>
+    <div class="spark sp3"></div>
+    <div class="spark sp4"></div>
+
+    <div class="corner c-tl"></div><div class="corner c-tr"></div>
+    <div class="corner c-bl"></div><div class="corner c-br"></div>
+
+    <div class="header">
+      <div class="left"><span class="dot"></span><span>Three pillars · Vol. VIII</span></div>
+      <div>★ MMXXVI</div>
+    </div>
+
+    <span class="vert">Lorem · Ipsum · Dolor · Adipiscing · Elit</span>
+
+    <div class="poster">
+      <div class="kick"><span class="bar"></span><span>Lorem ipsum</span><span class="bar"></span></div>
+      <h1>OREGON<br/><span class="it">first.</span></h1>
+    </div>
+
+    <div class="pillar-grid">
+      <div class="pillar">
+        <div class="num">/ 01</div>
+        <h3>Lorem ipsum<br/>dolor sit.</h3>
+        <div class="bar"></div>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing.</p>
+      </div>
+      <div class="pillar">
+        <div class="num">/ 02</div>
+        <h3>Consectetur<br/>adipiscing.</h3>
+        <div class="bar"></div>
+        <p>Sed do eiusmod tempor incididunt ut labore et dolore.</p>
+      </div>
+      <div class="pillar">
+        <div class="num">/ 03</div>
+        <h3>Sed do<br/>eiusmod.</h3>
+        <div class="bar"></div>
+        <p>Ut enim ad minim veniam quis nostrud exercitation ullamco.</p>
+      </div>
+    </div>
+
+    <div class="bottom-strip">
+      <div><span class="accent">★ Steave for Oregon</span> · MMXXVI</div>
+      <div>№ 08 / 10</div>
+    </div>
+
+    <div class="grain"></div>
+  </div>
+</body>
+</html>
